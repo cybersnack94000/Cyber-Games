@@ -1,0 +1,25 @@
+# Cyber Games
+
+Project archive — December 24, 2026.
+
+## Project inventory
+
+| Project | Migration status |
+|---|---|
+| Cyber Chess 2 / VR Offline | Source archive located; upload pending |
+| Cyber Chess / VR | HTML export located; upload pending |
+| Four Player Chess 2D / 3D / VR | Source export pending |
+| Four Player Xiangqi Wood / 3D / VR | Source export pending |
+| Cyber Chess YouTube TV / VR Room / Extra | Source export pending |
+| Cyber Snack Game Server Windows x64 | ZIP located; upload pending |
+| Chess Piece One and 3D assets | Archives located; upload pending |
+| Street Fighter online | Paused; source and redistribution rights pending |
+
+## Known project links
+- https://cyber-chess2.bracedgrove8.chatgpt.site/
+- https://cyber-chess.bracedgrove8.chatgpt.site/
+- https://cyber-chess-vr-room.bracedgrove8.chatgpt.site/
+- https://cyber-chess-vr-room-extra.bracedgrove8.chatgpt.site/
+
+## Migration status
+This initial commit contains an inventory only, not playable game source. Latest live versions, historical changes, asset completeness and test status have not been verified. Do not treat this repository as a complete backup yet.
