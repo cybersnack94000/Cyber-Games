@@ -11,4 +11,10 @@ No build step. Headset input and immersive rendering remain unverified. Port cha
 
 ## Ring variants
 
-Preserved South Ring, Wider South Ring, King Rings and East King under archive/xiangqi-vr/rings with original filenames and license notices. Each has distinct rendering code for ring width, color or king treatment. The expanded test passed 12 desktop cases including both older exports. The picker bypasses physical pointer input. Next compare Uniform Board and Lift and Place, then test real canvas clicks and touch selection before selecting a release candidate.
+Preserved South Ring, Wider South Ring, King Rings and East King under archive/xiangqi-vr/rings with original filenames and license notices. Each has distinct rendering code for ring width, color or king treatment. The expanded test passed 12 desktop cases including both older exports. The picker bypasses physical pointer input.
+
+## Placement and board input
+
+Preserved four distinct standalone exports under archive/xiangqi-vr/placement with original filenames and license notices. No build step. Run `python tests/xiangqi_pointer.py` with Chromium and Playwright. All ten checks passed offline across Detailed Preview, Lift and Place, Placement Preview, Uniform Board and East King. Each used mouse clicks and emulated taps on the rendered top view to move a North soldier, confirm East's turn and undo to the original 64 pieces.
+
+This covered a desktop viewport only. Next prepare East King on a clean branch from main and check narrow mobile controls, custom seats and portal navigation before release. Headset and controller input remain unverified.
