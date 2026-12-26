@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Play Cybersnack's four-player Xiangqi against three computers or four people on one device.">
+<title>4 Players 象棋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f0e9;color:#212a27;font:1rem system-ui,sans-serif}main{max-width:72rem;margin:auto;padding:clamp(12px,3vw,36px)}header{border-bottom:1px solid #c3c7bc;padding-bottom:16px;margin-bottom:18px}h1{font:600 clamp(2rem,5vw,3.5rem) Georgia,serif;margin:0}header p{margin:.35rem 0 0;color:#46594f}section{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;align-items:start}canvas{width:100%;display:block;aspect-ratio:1;border-radius:14px;touch-action:manipulation}aside{padding:18px;background:#fff;border:1px solid #d5d8d0;border-radius:14px}label,summary{display:block;font-weight:650;margin-top:14px}select,button{width:100%;font:inherit;padding:9px;margin-top:5px;border:1px solid #89978e;border-radius:8px;background:#fff;color:inherit}button{margin-top:12px;background:#174e41;color:white;cursor:pointer}summary{cursor:pointer}#status{min-height:3em;margin:0;font-weight:700}#order{font-size:.9rem;margin:.35rem 0}#note{font-size:.9rem;line-height:1.45}p{line-height:1.45}@media(max-width:740px){section{grid-template-columns:1fr;gap:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}#status,#order,details{grid-column:1/-1}label{margin-top:6px}} 
+body{min-height:100vh;background:#281913;color:#fff2dd;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#21130dc9 0%,#21130d35 34%,#21130d83 100%),radial-gradient(ellipse at center,transparent 44%,#1c100d9e 100%),url("lantern-tea-shop.webp") center 42%/cover no-repeat}
+header{border-color:#ba947b}
+header p{color:#f2d6b5}
+aside{color:#29231e;box-shadow:0 8px 28px #14090666}
+canvas{box-shadow:0 10px 30px #14090688}
+.board-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.board-toolbar #status{min-height:0;margin:0;padding:7px 12px;background:#f6ead8;border-radius:8px}
+#menu-toggle{width:auto;margin:0;flex-shrink:0}
+#game-layout.menu-hidden{grid-template-columns:minmax(0,1fr)}
+#game-layout.menu-hidden canvas{max-width:52rem;justify-self:center}
+#game-menu[hidden]{display:none}
+#history-panel{grid-column:1/-1}
+#move-history{max-height:12rem;overflow:auto;padding-inline-start:1.65rem;margin-block:.5rem}
+#move-history li{margin-block:.3rem}
+ .takeback{position:absolute;z-index:4;inset:4px 4px auto auto;width:24%;min-height:44px;padding:4px;border:1px solid #71849b;border-radius:8px;background:#28384a;color:#fff;font-size:clamp(11px,2.3vw,15px);line-height:1.1;touch-action:manipulation}
+.takeback:disabled{opacity:.65;cursor:default}
+.board-wrap{position:relative;min-width:0}#nextTurn{margin:4px 12px 0;font-size:.88rem}#nextTurn:empty{display:none}
+#checkNotice{position:absolute;z-index:3;inset:4px auto auto 4px;width:24%;box-sizing:border-box;margin:0;padding:5px;border-radius:8px;background:#a8212a;color:white;font-size:clamp(11px,2.2vw,15px);line-height:1.2;pointer-events:none;overflow-wrap:anywhere}
+#checkNotice:empty{display:none}
+</style>
+<main>
+<header><h1>4 Players 象棋</h1><p>Version 2.2 · Made by A.i Celebrity</p></header>
+<div class="board-toolbar">
+<div><p id="status" role="status"></p><p id="nextTurn"></p></div>
+<button type="button" id="menu-toggle" aria-controls="game-menu" aria-expanded="true">Hide menu</button>
+</div>
+<section id="game-layout">
+<div class="board-wrap"><p id="checkNotice" role="status" aria-atomic="true"></p><canvas id="board" width="920" height="920" tabindex="0" aria-label="Xiangqi board. Use the arrow keys to navigate intersections and Enter to select."></canvas><button type="button" class="takeback" id="takeback" disabled>Take back one move</button></div>
+<aside id="game-menu" aria-label="Game menu">
+<p id="order"></p>
+<label>Players<select id="mode"><option value="solo">Solo · 3 AI opponents</option><option value="local">Four people · same device</option></select></label>
+<label>Turn direction<select id="direction"><option value="1">Clockwise</option><option value="-1">Counterclockwise</option></select></label>
+<label>Board color<select id="theme"><option>Black &amp; White</option><option>Honey Gold</option><option>Jade</option><option>Midnight Blue</option></select></label>
+<button id="restart">New game</button>
+<details id="history-panel" open><summary>Move history</summary>
+<p>Moves show the starting and ending intersection IDs.</p>
+<p id="move-history-empty">No moves yet.</p>
+<ol id="move-history" aria-label="Move history" tabindex="0"></ol>
+</details>
+<details><summary>How to play</summary><div id="note">
+<p>Select a piece, then a highlighted point. Choose Players and Turn direction for your next game. Board colors apply immediately.</p>
+<p>Soldiers take one step toward the center before crossing. After entering the center they can move and capture one point in any of the four straight directions across the center and enemy wings. Their home wing stays off-limits, including for a capture.</p>
+<p>A red ring marks a general in check. On your turn, move the general to safety, block the attack, or capture the attacker. Every move must leave your own general safe.</p>
+<p>Generals and bodyguards (C) stay in their palace. Elephants (Jero) stay in their home wing. In this version, taking a general or leaving a side with no moves eliminates that side and removes its pieces. The last side remaining wins.</p>
+</div></details>
+</aside>
+</section>
+</main>
+<script src="game.js"></script>
+<a style="display:inline-block;margin-top:1rem;color:inherit" href="https://four-player-xiangqi.bracedgrove8.chatgpt.site/" target="_blank" rel="noopener">Play online</a>
