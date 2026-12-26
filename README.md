@@ -8,7 +8,7 @@ Project archive — December 24, 2026.
 |---|---|
 | Cyber Chess 2 / VR Offline | [Offline launcher](public/cyber-chess-2/index.html) and [test results](docs/cyber-chess-2.md) |
 | Cyber Chess / VR | [Index VR Xiangqi archive](archive/cyber-chess-vr/Cyber-Chess-Index-VR.html) · original seven-soldier version |
-| Four Player Chess 2D / 3D / VR | Source export pending |
+| Four Player Chess 2D / 3D / VR | [VR HTML5 archive](archive/four-player-vr/index.html) · [tests](docs/four-player-vr.md) · 3D v2.2 located · 2D pending |
 | Four Player Xiangqi Wood / 3D / VR | Source export pending |
 | Cyber Chess YouTube TV / VR Room / Extra | Source export pending |
 | Cyber Snack Game Server Windows x64 | ZIP located; upload pending |
