@@ -4,4 +4,6 @@ The ZIP passed CRC checks for all four files. Only Cyber-Chess-VR-Offline.html w
 
 From the repository root, run `node tests/chess.cjs`. Four runs passed script parsing, initial setup, illegal moves, pawn pickup and drop, local turn order, three synchronous bot responses and undo. This exercises the embedded engine with timers stubbed.
 
-Before merging, run `python tests/chess.py` with Playwright and working WebGL Chromium. Python compilation passed but the cloud Chromium executable was missing, so UI interaction remains unverified. Check a static HTTP launch and mobile viewport too. Headset and streaming features remain untested. Add a separate offline launcher link alongside existing links and update README after verification. Recheck the diff against main before publishing.
+Chromium 143 with WebGL passed both Playwright tests on December 26. Run `python tests/chess.py` for offline mouse play, solo bot replies and undo. Run `python tests/portal.py` for HTTP navigation, legacy links and a touchscreen move at 390 × 844. Use a working chromium on PATH. The cloud test used @sparticuz/chromium 143.0.4 in temporary storage.
+
+Headset and streaming features remain unverified. Next, verify the deployed portal and compare the next Cyber Chess HTML export against this version before importing additional files.
