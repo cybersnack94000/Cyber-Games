@@ -1,4 +1,4 @@
-"""Exercise both original VR exports offline in desktop Chromium."""
+"""Exercise all six original VR exports offline in desktop Chromium."""
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
@@ -7,11 +7,14 @@ moves = [(9,3,9,4), (15,9,14,9), (9,15,9,14), (3,9,4,9)]
 with sync_playwright() as driver:
     browser = driver.chromium.launch(executable_path=which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-    for name in ("index.html", "Xiangqi-VR-Offline.html"):
+    root = Path("archive/xiangqi-vr")
+    variants = ("East-King", "King-Rings", "South-Ring", "Wider-South-Ring")
+    rings = [root/"rings"/f"4-Players-VR-Xiangqi-{variant}.html" for variant in variants]
+    for name in [root/"index.html", root/"Xiangqi-VR-Offline.html", *rings]:
         page = browser.new_page(offline=True, viewport={"width":1050,"height":760})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto((Path("archive/xiangqi-vr")/name).resolve().as_uri())
+        page.goto(name.resolve().as_uri())
         page.click("#top-view")
         history = page.locator("#move-history li")
         status = page.locator("#status")
