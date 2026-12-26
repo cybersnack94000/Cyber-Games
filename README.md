@@ -9,7 +9,7 @@ Project archive — December 24, 2026.
 | Cyber Chess 2 / VR Offline | [Offline launcher](public/cyber-chess-2/index.html) and [test results](docs/cyber-chess-2.md) |
 | Cyber Chess / VR | HTML export located; upload pending |
 | Four Player Chess 2D / 3D / VR | [2D v2.2 with takeback fix](public/four-player-2d/index.html) · 3D and VR archives on migration branches |
-| Four Player Xiangqi Wood / 3D / VR | Source export pending |
+| Four Player Xiangqi Wood / 3D / VR | [Carved Wood v2.2](public/xiangqi-wood/index.html) · 3D and VR pending |
 | Cyber Chess YouTube TV / VR Room / Extra | Source export pending |
 | Cyber Snack Game Server Windows x64 | ZIP located; upload pending |
 | Chess Piece One and 3D assets | Archives located; upload pending |
@@ -22,5 +22,5 @@ Project archive — December 24, 2026.
 - https://cyber-chess-vr-room-extra.bracedgrove8.chatgpt.site/
 
 ## Migration status
-Cyber Chess 2 offline and Four Player Chess 2D are available through the portal. The full archive remains incomplete.
+Cyber Chess 2 offline, Four Player Chess 2D and Four Player Xiangqi Carved Wood are available through the portal. The full archive remains incomplete.
 
