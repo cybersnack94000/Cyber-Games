@@ -172,7 +172,7 @@ body:not(.menu-hidden) #turn-badge{display:none}
   <button id="undo" disabled="">Take back moves</button>
   <details open=""><summary>VR and view controls</summary>
     <div class="view-actions"><button id="board-view">Board View</button><button id="reset">Reset View</button><button id="vr" disabled="">Enter VR</button>
-  <button id="tvMenu">YouTube TV</button><button id="twitchMenu">Twitch TV</button></div>
+  <button id="tvMenu">YouTube TV</button><button id="twitchMenu">Twitch TV</button><button type="button" id="toggleTVs" aria-controls="screen twitchScreen">Hide both TVs</button></div>
     <label for="laser-angle">Laser angle · <output id="laser-degrees">160°</output></label>
     <input id="laser-angle" style="width:100%" type="range" min="15" max="225" step="1" value="160">
     <p id="status" role="status">VR unavailable in this browser. Check headset connection and WebXR support.</p>
@@ -1746,13 +1746,13 @@ function draw(p,v,seatPass=false) {
   gl.bindTexture(gl.TEXTURE_2D,muralTexture);
   drawBuffer(muralBuffer,christmasMuralMesh.length/6);
   gl.uniform1f(material,0);
-  if(!session&&!seatPass&&!screenTV.hidden){
+  if(!tvsHidden&&!session&&!seatPass&&!screenTV.hidden){
     gl.uniform1f(material,5);drawBuffer(tvMesh,6);gl.uniform1f(material,0);
   }
-  if(session&&!seatPass){
+  if(!tvsHidden&&session&&!seatPass){
     gl.uniform1f(material,2);gl.bindTexture(gl.TEXTURE_2D,tvTexture);drawBuffer(tvMesh,6);gl.uniform1f(material,0);
   }
-  if(!seatPass&&(seatMode||session||twitchFeed.srcObject)){
+  if(!tvsHidden&&!seatPass&&(seatMode||session||twitchFeed.srcObject)){
     gl.uniform1f(material,2);gl.bindTexture(gl.TEXTURE_2D,seatMode?seatTarget.texture:twitchTexture);drawBuffer(seatMode?seatTarget.mesh:twitchMesh,6);gl.uniform1f(material,0);
   }
   drawChristmasTree();
@@ -2539,6 +2539,13 @@ async function launchVR(){
 const tvEl=id=>document.getElementById(id);
 const screenTV=tvEl('screen'),remote=tvEl('remote'),note=tvEl('tvnote'),external=tvEl('externalTV');
 const standby=tvEl('standby');
+let tvsHidden=false;
+function setTVVisibility(hidden){
+  tvsHidden=hidden;
+  tvEl('toggleTVs').textContent=hidden?'Show both TVs':'Hide both TVs';
+  if(hidden)screenTV.hidden=twitchScreen.hidden=true;
+}
+tvEl('toggleTVs').onclick=()=>setTVVisibility(!tvsHidden);
 const openTV=()=>{keys.clear();spaceJump=false;remote.showModal()};
 tvEl('tvMenu').onclick=standby.onclick=openTV;
 tvEl('dismiss').onclick=()=>remote.close();
@@ -2553,6 +2560,7 @@ function videoID(raw){
   }catch{return null}
 }
 function lookTV(){
+  setTVVisibility(false);
   reset();y=1.79;z=-3.05;pitch=0;fieldOfView=1.12;
   if(!menu.hidden)toggle.click();
   remote.close();
@@ -2586,7 +2594,7 @@ function placeTV(right,up,back,focal,w,h,panel=screenTV,angle=0){
   const a=col(across(right),across(up),-across(back));
   const b=col(-right[1]*tvScale,-up[1]*tvScale,back[1]*tvScale);
   const c=col(dot(right),dot(up),-dot(back));
-  panel.hidden=overhead||x*sin+z*cos<=tvZ||c[3]+Math.min(0,a[3]*960)+Math.min(0,b[3]*540)<.04;
+  panel.hidden=tvsHidden||overhead||x*sin+z*cos<=tvZ||c[3]+Math.min(0,a[3]*960)+Math.min(0,b[3]*540)<.04;
   if(!panel.hidden)panel.style.transform='matrix3d('+[...a,...b,0,0,1,0,...c].join(',')+')';
 }
 const picker=tvEl('fileTV'),localName=tvEl('localName');
