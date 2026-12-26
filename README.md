@@ -6,7 +6,7 @@ Project archive — December 24, 2026.
 
 | Project | Migration status |
 |---|---|
-| Cyber Chess 2 / VR Offline | Source archive located; upload pending |
+| Cyber Chess 2 / VR Offline | [Offline launcher](public/cyber-chess-2/index.html) and [test results](docs/cyber-chess-2.md) |
 | Cyber Chess / VR | HTML export located; upload pending |
 | Four Player Chess 2D / 3D / VR | Source export pending |
 | Four Player Xiangqi Wood / 3D / VR | Source export pending |
@@ -22,4 +22,4 @@ Project archive — December 24, 2026.
 - https://cyber-chess-vr-room-extra.bracedgrove8.chatgpt.site/
 
 ## Migration status
-This initial commit contains an inventory only, not playable game source. Latest live versions, historical changes, asset completeness and test status have not been verified. Do not treat this repository as a complete backup yet.
+Only the Cyber Chess 2 offline edition has been migrated. The full archive remains incomplete.
