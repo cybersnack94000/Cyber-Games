@@ -1710,6 +1710,7 @@ toggle.onclick=()=>{
   if(menu.hidden && remote.open)remote.close();
   toggle.textContent=menu.hidden?'Show Menu':'Hide Menu';
   toggle.setAttribute('aria-expanded',String(!menu.hidden));
+  if(menu.hidden)canvas.focus({preventScroll:true});
 };
 resetLocal();
 const view=gl.getUniformLocation(program,'view'), projection=gl.getUniformLocation(program,'projection');
