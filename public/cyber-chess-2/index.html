@@ -2226,9 +2226,8 @@ function updateLook(nav,sources,dt,mouse,eyeY,keyboardB=false,keyboardJump=false
   if(!nav.stood && ((fresh&10)||keyboardB)){
     if(nav.savedPitch!=null){
       nav.pitch=nav.savedPitch;nav.savedPitch=null;
-      nav.height=nav.baseHeight??0;
     }
-    nav.height+=1.65-1.22;
+    nav.height=(nav.baseHeight??0)+(1.65-1.22);
     nav.stood=true;
   }
   advanceJump(nav,dt,(fresh&5)||keyboardJump);
