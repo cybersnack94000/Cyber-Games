@@ -1980,13 +1980,16 @@ roomInput.addEventListener('pointerdown',e=>{
   if((e.button!==0 && !panOnly) || pointer || held) return;
   const point=boardPoint(mouseIntersection(e));
   const piece=!panOnly && point && game.grabbable(...point);
-  pointer={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,selected:game.selected,panOnly};
+  pointer={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,selected:game.selected,panOnly,picked:!!piece};
   roomInput.setPointerCapture(e.pointerId);
   if(piece) beginPickup(piece,e.pointerId);
 });
+function pointerMoved(e){
+  return pointer.moved || Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4;
+}
 roomInput.addEventListener('pointermove',e=>{
   if(pointer?.id!==e.pointerId) return;
-  pointer.moved ||= Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>4;
+  pointer.moved=pointerMoved(e);
   if(!pointer.moved) return;
   if(held?.source===e.pointerId){
     movePickup(mouseIntersection(e));
@@ -2012,7 +2015,8 @@ roomInput.addEventListener('pointercancel',cancelPointer);
 roomInput.addEventListener('lostpointercapture',cancelPointer);
 roomInput.addEventListener('pointerup',e=>{
   if(pointer?.id!==e.pointerId) return;
-  const {moved,selected,panOnly}=pointer;
+  const {picked,selected,panOnly}=pointer;
+  const moved=pointerMoved(e);
   pointer=null;
   const hit=mouseIntersection(e);
   if(held?.source===e.pointerId){
@@ -2025,7 +2029,8 @@ roomInput.addEventListener('pointerup',e=>{
     }
     return;
   }
-  if(!moved && !panOnly) choosePoint(hit);
+  // A canceled pickup must not turn into a fresh tap on release.
+  if(!picked && !moved && !panOnly && game.selected===selected) choosePoint(hit);
 });
 roomInput.addEventListener('contextmenu',e=>{if(overhead)e.preventDefault();});
 const minimumFieldOfView=2*Math.atan(Math.tan(Math.PI/18)/3);
