@@ -13,3 +13,9 @@ Chromium reproduced an exit during reference space setup that left VR controls s
 ## Controller-only B
 
 Reproduced keyboard B overriding X crouch in immersive mode. Removed that keyboard binding while preserving the physical controller action. Two Chromium runs of tests/cyber_xr.py passed for both hands, checking that X lowers the view, keyboard B leaves it unchanged, controller B stands and Space jumps. All seven Node suites passed. No static build required. Next repeat this sequence on Valve Index and verify tracking recovery before merging. Render still shows 4fadfa6.
+
+## Tracking interruption during a move
+
+A simulated tracking gap followed by release over a legal destination moved a pawn without a fresh pickup. Cancel pending board gestures on missing viewer pose or loss of the active controller ray. Preserve drags when the tracked ray merely points off the table. Apply cancellation outside controller mesh assembly.
+
+Two Chromium runs of tests/cyber_xr.py passed for both hands including both interruptions, recovery, off-board aim, legal drop and undo. All seven Node suites passed. Static HTML has no build step. Next verify loss and recovery on Valve Index before release. Render remains at 4fadfa6.

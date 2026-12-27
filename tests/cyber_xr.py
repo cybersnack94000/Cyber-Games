@@ -98,7 +98,20 @@ exercise = """async () => {
     active.tick(140,sample);
     check(height>.43,'Space did not jump');
     const fire=name=>active.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:input}));
+    let time=140;
+    for(const lost of [{...sample,getPose:()=>null},{...sample,getViewerPose:()=>null}]){
+      fire('selectstart');
+      active.tick(time+=10,lost);
+      z=.259875;
+      active.tick(time+=10,sample);
+      fire('selectend');
+      check(el('history').children.length===0,'tracking gap committed a pawn move');
+      z=.307125;
+    }
     fire('selectstart');
+    // Looking away from the board with a tracked ray must preserve the drag.
+    z=1.5;
+    active.tick(time+=10,sample);
     z=.259875;
     fire('selectend');
     check(el('history').children.length===1,'pawn drop');
@@ -111,7 +124,7 @@ exercise = """async () => {
     check(el('exit-vr').hidden && !el('vr').hidden,'exit');
     const late=active.tick;
     active.tick=null;
-    late(160,{getViewerPose(){throw Error('read pose after exit')}});
+    late(time+10,{getViewerPose(){throw Error('read pose after exit')}});
     check(!active.tick,'ended session scheduled another frame');
   }
 }"""

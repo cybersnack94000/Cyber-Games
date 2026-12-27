@@ -2438,6 +2438,11 @@ async function launchVR(){
       return pose;
     }
     let press=null;
+    function cancelBoardPress(){
+      if(!press||press.mic)return;
+      press=null;
+      cancelPickup();
+    }
     active.addEventListener('selectstart',event=>{
       if(press||held||active.visibilityState!=='visible')return;
       const source=event.inputSource,ray=aim(event.frame,source);
@@ -2498,7 +2503,7 @@ async function launchVR(){
       const raw=xrFrame.getViewerPose(floor);
       const dt=Math.max(0,Math.min(.05,(time-(previousTime??time))/1000));
       previousTime=time;
-      if(!raw)return;
+      if(!raw){cancelBoardPress();return}
       const m=raw.transform.matrix;
       if(!nav.last)nav.last=[m[12],m[14]];
       const px=m[12]-nav.last[0],pz=m[14]-nav.last[1];
@@ -2515,14 +2520,17 @@ async function launchVR(){
       }
       start=vrSpace(floor,m,nav,nav.head+nav.yaw);
       const pose=xrFrame.getViewerPose(start);
-      if(!pose)return;
+      if(!pose){cancelBoardPress();return}
 
       const hover=new Set();
+      let lostRay=false;
       const saved=mesh;mesh=[];grips.length=0;
       for(const source of active.inputSources){
         if(source.targetRayMode!=='tracked-pointer')continue;
         const grip=controllerGrip(xrFrame,source);
         const ray=aim(xrFrame,source,grip),hit=rayHit(ray);
+        // A tracked ray may miss the board. Only a missing ray breaks the gesture.
+        if(!ray&&press?.source===source)lostRay=true;
         if(held?.source===source)movePickup(hit);
         const row=tableAction(hit);
         const over=row>=0;
@@ -2534,6 +2542,7 @@ async function launchVR(){
       gl.bindBuffer(gl.ARRAY_BUFFER,xrBuffer);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);
       mesh=saved;
+      if(lostRay)cancelBoardPress();
       updateSeatView(time);
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
