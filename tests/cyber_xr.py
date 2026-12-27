@@ -1,0 +1,96 @@
+"""Simulate two headset sessions with real Chromium WebGL and synthetic XR poses."""
+from pathlib import Path
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+html = Path("public/cyber-chess-2/index.html").read_text()
+marker = "function drawBuffer(buffer,count,firstVertex=0){"
+assert html.count(marker) == 1
+html = html.replace(marker, marker + """
+  if (buffer === tableBuffer) window.tableDraws++;
+  if (buffer === tvMesh || buffer === twitchMesh) window.tvDraws++;
+""")
+
+mock = """
+window.tvDraws = 0;
+WebGLRenderingContext.prototype.makeXRCompatible = async () => {};
+window.XRWebGLLayer = class {
+  framebuffer = null;
+  getViewport(eye) { return {x:eye.x,y:0,width:120,height:120}; }
+};
+const identity = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+window.XRRigidTransform = class {
+  constructor(position) {
+    this.matrix = identity.slice();
+    this.inverse = {position};
+  }
+};
+class Session extends EventTarget {
+  visibilityState = 'visible';
+  inputSources = [];
+  updateRenderState() {}
+  requestAnimationFrame(fn) {this.tick = fn;}
+  async requestReferenceSpace() {
+    return {getOffsetReferenceSpace:offset=>offset};
+  }
+  async end() {this.dispatchEvent(new Event('end'));}
+}
+Object.defineProperty(navigator,'xr',{value:{
+  isSessionSupported:async()=>true,
+  requestSession:async()=>window.active=new Session()
+}});
+"""
+exercise = """async () => {
+  const el=id=>document.getElementById(id);
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  el('players').value='local';
+  el('first').value='2';
+  el('new-game').click();
+  const pose = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,1.22,0,1]);
+  const views=[0,120].map(x=>({x,projectionMatrix:pose,transform:{inverse:{matrix:pose}}}));
+  for (const hidden of [true,false]) {
+    el('toggleTVs').click();
+    await el('vr').onclick();
+    check(active.tick && !el('exit-vr').hidden,'launch');
+    const input={targetRayMode:'tracked-pointer',targetRaySpace:{},
+      handedness:hidden?'left':'right',gamepad:{buttons:[],axes:[0,0]}};
+    active.inputSources=[input];
+    let x=.023625,z=.307125;
+    const frame={
+      getViewerPose:()=>({transform:{matrix:pose},views}),
+      getPose:()=>({transform:{matrix:new Float32Array(
+        [1,0,0,0,0,0,-1,0,0,1,0,0,x,1.3,z,1])}})
+    };
+    window.tvDraws=0; window.tableDraws=0;
+    active.tick(100,frame);
+    check(window.tableDraws===2,"one game table per eye");
+    check(document.querySelector("canvas").getContext("webgl").getError()===0,"WebGL error");
+    check(window.tvDraws===(hidden?0:4),'two TV draws per eye only when visible');
+    const fire=name=>active.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:input}));
+    fire('selectstart');
+    z=.259875;
+    fire('selectend');
+    check(el('history').children.length===1,'pawn drop');
+    x=.32; z=.335;
+    fire('selectstart'); fire('selectend');
+    check(el('history').children.length===0,'table undo');
+    x=.32; z=.305;
+    fire('selectstart');
+    await Promise.resolve();
+    check(el('exit-vr').hidden && !el('vr').hidden,'exit');
+  }
+}"""
+with sync_playwright() as driver:
+    browser = driver.chromium.launch(executable_path=which("chromium"),
+                                      args=["--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 400, "height": 360})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(mock)
+    page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html)
+               if route.request.is_navigation_request() else route.abort())
+    page.goto("https://game.test/cyber-chess-2/", timeout=60000)
+    page.evaluate(exercise)
+    assert not errors, errors
+    browser.close()
+    print("Simulated XR sessions passed with TVs hidden and visible")
