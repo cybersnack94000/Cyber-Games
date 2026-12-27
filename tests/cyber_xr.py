@@ -73,6 +73,30 @@ exercise = """async () => {
     check(window.tableDraws===2,"one game table per eye");
     check(document.querySelector("canvas").getContext("webgl").getError()===0,"WebGL error");
     check(window.tvDraws===(hidden?0:4),'two TV draws per eye only when visible');
+    // Observe the actual reference-space offset without rendering extra eyes.
+    const key=(type,key,code)=>document.querySelector('canvas').dispatchEvent(
+      new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));
+    let height;
+    const sample={...frame,getViewerPose(space){
+      if(space.position) height=space.position.y;
+      return {transform:{matrix:pose},views:[]};
+    }};
+    key('keydown','x','KeyX');
+    key('keyup','x','KeyX');
+    active.tick(110,sample);
+    check(Math.abs(height+.4572)<1e-5,'keyboard crouch');
+    key('keydown','b','KeyB');
+    active.tick(120,sample);
+    check(Math.abs(height+.4572)<1e-5,'keyboard B changed crouch');
+    key('keyup','b','KeyB');
+    input.gamepad.buttons[5]={pressed:true};
+    active.tick(130,sample);
+    check(Math.abs(height-.43)<1e-5,'controller B did not stand');
+    input.gamepad.buttons[5].pressed=false;
+    key('keydown',' ','Space');
+    key('keyup',' ','Space');
+    active.tick(140,sample);
+    check(height>.43,'Space did not jump');
     const fire=name=>active.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:input}));
     fire('selectstart');
     z=.259875;
@@ -87,7 +111,7 @@ exercise = """async () => {
     check(el('exit-vr').hidden && !el('vr').hidden,'exit');
     const late=active.tick;
     active.tick=null;
-    late(120,{getViewerPose(){throw Error('read pose after exit')}});
+    late(160,{getViewerPose(){throw Error('read pose after exit')}});
     check(!active.tick,'ended session scheduled another frame');
   }
 }"""

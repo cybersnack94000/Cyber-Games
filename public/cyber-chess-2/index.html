@@ -1923,7 +1923,7 @@ window.addEventListener('keydown',e=>{
     if(!e.repeat)spaceJump=true;
     return;
   }
-  if(session && ['w','a','s','d','b'].includes(key) && !e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(session && ['w','a','s','d'].includes(key) && !e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault();keys.add(key);return;
   }
   if(e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button, select, input, video')) return;
@@ -2208,7 +2208,7 @@ function stickStep(sources,m,dt,pressed=new Set()){
   const speed=1.35*runFactor(pressed)*Math.min(.05,Math.max(0,dt))/(Math.max(1,Math.hypot(u,v))*len);
   return [(m[10]*u+m[8]*v)*speed,(-m[8]*u+m[10]*v)*speed];
 }
-function updateLook(nav,sources,dt,mouse,eyeY,keyboardB=false,keyboardJump=false){
+function updateLook(nav,sources,dt,mouse,eyeY,keyboardJump=false){
   const [u,v]=readStick(sources,'right');
   nav.yaw-=u*dt*1.45+mouse.x*.003;
   const pitchDelta=-v*dt*1.05-mouse.y*.003;
@@ -2225,7 +2225,7 @@ function updateLook(nav,sources,dt,mouse,eyeY,keyboardB=false,keyboardJump=false
   const fresh=down&~nav.down;
   nav.down=down;
   // Apply the seated-to-standing difference once, even with a local tracking origin.
-  if(!nav.stood && ((fresh&10)||keyboardB)){
+  if(!nav.stood && (fresh&10)){
     if(nav.savedPitch!=null){
       nav.pitch=nav.savedPitch;nav.savedPitch=null;
     }
@@ -2508,7 +2508,7 @@ async function launchVR(){
       if(Math.hypot(m[8],m[10])>.01)nav.head=Math.atan2(m[8],m[10]);
       if(active.visibilityState==='visible'){
         consumePosture(keys,nav,eyeOffset,m);
-        updateLook(nav,active.inputSources,dt,vrMouse,m[13],keys.has('b'),spaceJump);spaceJump=false;
+        updateLook(nav,active.inputSources,dt,vrMouse,m[13],spaceJump);spaceJump=false;
         const h=nav.head+nav.yaw;
         const [dx,dz]=boundedStep(nav.x,nav.z,...stickStep(active.inputSources,{8:Math.sin(h),10:Math.cos(h)},dt,keys));
         nav.x+=dx;nav.z+=dz;

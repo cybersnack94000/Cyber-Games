@@ -9,3 +9,7 @@ The mock supplies poses and viewports. Physical tracking, stereo alignment and l
 ## Interrupted headset launch
 
 Chromium reproduced an exit during reference space setup that left VR controls stuck. Watch for session end before awaiting WebGL setup, abandon interrupted launches and ignore queued frames after exit. The expanded cyber_xr.py passed twice, including interrupted startup, retry, play, exit and late frame delivery. All seven Node suites passed. Static HTML needs no build. Next verify an interrupted launch and immediate retry on Valve Index alongside the remaining hardware checks above. Keep off main until verified.
+
+## Controller-only B
+
+Reproduced keyboard B overriding X crouch in immersive mode. Removed that keyboard binding while preserving the physical controller action. Two Chromium runs of tests/cyber_xr.py passed for both hands, checking that X lowers the view, keyboard B leaves it unchanged, controller B stands and Space jumps. All seven Node suites passed. No static build required. Next repeat this sequence on Valve Index and verify tracking recovery before merging. Render still shows 4fadfa6.
