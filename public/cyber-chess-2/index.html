@@ -2426,7 +2426,7 @@ async function launchVR(){
     }
     let press=null;
     active.addEventListener('selectstart',event=>{
-      if(press||held||active.visibilityState==='hidden')return;
+      if(press||held||active.visibilityState!=='visible')return;
       const source=event.inputSource,ray=aim(event.frame,source);
       const hit=rayHit(ray),action=tableAction(hit);
       if(action===2){press={source,mic:true};voice.press();return}
@@ -2447,7 +2447,12 @@ async function launchVR(){
       const {source,piece,hit,selected}=press;
       press=null;
       const end=rayHit(aim(event.frame,source)),pt=boardPoint(end);
-      if(!piece){if(pt&&game.selected===selected)choosePoint(hit);return}
+      if(!piece){
+        // A destination tap must finish on the square where it began.
+        const start=boardPoint(hit);
+        if(pt&&start&&pt[0]===start[0]&&pt[1]===start[1]&&game.selected===selected)choosePoint(hit);
+        return;
+      }
       if(held?.source!==source)return;
       if(pt&&pt[0]===piece.x&&pt[1]===piece.y){
         held=null;
