@@ -31,6 +31,7 @@ class Session extends EventTarget {
   updateRenderState() {}
   requestAnimationFrame(fn) {this.tick = fn;}
   async requestReferenceSpace() {
+    if (window.interrupt) await this.end();
     return {getOffsetReferenceSpace:offset=>offset};
   }
   async end() {this.dispatchEvent(new Event('end'));}
@@ -46,6 +47,12 @@ exercise = """async () => {
   el('players').value='local';
   el('first').value='2';
   el('new-game').click();
+  window.interrupt=true;
+  await el('vr').onclick();
+  await Promise.resolve();
+  check(!active.tick && el('exit-vr').hidden && !el('vr').hidden && !el('vr').disabled,
+        'interrupted launch must restore desktop controls');
+  window.interrupt=false;
   const pose = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,1.22,0,1]);
   const views=[0,120].map(x=>({x,projectionMatrix:pose,transform:{inverse:{matrix:pose}}}));
   for (const hidden of [true,false]) {
@@ -78,6 +85,10 @@ exercise = """async () => {
     fire('selectstart');
     await Promise.resolve();
     check(el('exit-vr').hidden && !el('vr').hidden,'exit');
+    const late=active.tick;
+    active.tick=null;
+    late(120,{getViewerPose(){throw Error('read pose after exit')}});
+    check(!active.tick,'ended session scheduled another frame');
   }
 }"""
 with sync_playwright() as driver:

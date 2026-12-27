@@ -2396,15 +2396,25 @@ vr.onclick=()=>{
 };
 async function launchVR(){
   vr.disabled=true;
-  let active;
+  let active,ended=false;
   try {
     active=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+    // Headset exit can arrive while WebGL or reference space setup is pending.
+    active.addEventListener('end',()=>{
+      ended=true;
+      if(session!==active)checkSupport();
+    },{once:true});
     await gl.makeXRCompatible();
+    if(ended)return;
     const layer=new XRWebGLLayer(active,gl);
     active.updateRenderState({baseLayer:layer,depthNear:.005});
     let floor,eyeOffset=0;
     try{floor=await active.requestReferenceSpace('local-floor')}
-    catch{floor=await active.requestReferenceSpace('local');eyeOffset=1.65}
+    catch{
+      if(ended)return;
+      floor=await active.requestReferenceSpace('local');eyeOffset=1.65;
+    }
+    if(ended)return;
     const nav={x:0,z:1.25,yaw:0,pitch:0,height:eyeOffset,baseHeight:eyeOffset,head:0,down:0};
     let start=floor,previousTime;
     function rayHit(m){
@@ -2483,6 +2493,7 @@ async function launchVR(){
       checkSupport();
     },{once:true});
     function frame(time,xrFrame) {
+      if(session!==active||ended)return;
       active.requestAnimationFrame(frame);
       const raw=xrFrame.getViewerPose(floor);
       const dt=Math.max(0,Math.min(.05,(time-(previousTime??time))/1000));
@@ -2537,6 +2548,7 @@ async function launchVR(){
     }
     active.requestAnimationFrame(frame);
   } catch (error) {
+    if(ended)return;
     if(active) await active.end().catch(()=>{});
     session=null;exitButton.hidden=true;vr.hidden=false;closing=false;
     vr.disabled=false;
