@@ -1,0 +1,63 @@
+// Run from the repository root with node tests/cyber_pointer.cjs.
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const html = require('node:fs').readFileSync('public/cyber-chess-2/index.html', 'utf8');
+function section(start, end) {
+  const i = html.indexOf(start), j = html.indexOf(end, i);
+  assert(i >= 0 && j > i, start);
+  return html.slice(i, j);
+}
+
+const handlers = {};
+const events = {
+  addEventListener(name, fn) {handlers[name]=fn;},
+  setPointerCapture() {}
+};
+const {game, world} = vm.runInNewContext(
+  section('const names =','const canvas =') +
+  section('const spacing=.756','const boardColors=') +
+  section('function boardPoint(', 'function axes(') +
+  'const game=createGame(()=>{}); let held=null, pointer, session=null, overhead=true, boardZoom=1;\n' +
+  section("window.addEventListener('keydown',e=>{","window.addEventListener('keyup'") +
+  section("roomInput.addEventListener('pointerdown'", "roomInput.addEventListener('contextmenu'") +
+  '({game, world})', {
+    window:events, roomInput:events, clearTimeout, setTimeout,
+    mouseIntersection:e=>e.hit, updatePieces(){}, focusPoint(){}
+  });
+
+for (const pointerType of ['mouse','touch']) {
+  function send(name, row=14, pointerId=1) {
+    handlers[name]({pointerId,pointerType,button:0,clientX:100,clientY:30*row,hit:[8,row].map(world)});
+  }
+  game.reset(-1,2);
+  send('pointerdown');
+  assert(game.selected);
+  handlers.keydown({key:'Escape',target:{}});
+  assert.equal(game.selected,null);
+  send('pointerup');
+  assert.equal(game.selected,null,'release after Escape must not reselect');
+  for (const cancel of ['pointercancel','lostpointercapture']) {
+    send('pointerdown');
+    send('pointermove',13);
+    send(cancel);
+    send('pointerup',13);
+    assert.equal(game.selected,null);
+    assert.equal(game.history.length,0);
+  }
+  // A fast drag can arrive without an intermediate move event.
+  send('pointerdown');
+  send('pointerup',13,2);
+  assert.equal(game.history.length,0);
+  send('pointerup',13);
+  assert.equal(game.describe(8,13),'South Pawn');
+  game.takeBack();
+  send('pointerdown');
+  send('pointerup');
+  send('pointerdown',12);
+  send('pointerup',13);
+  assert.equal(game.history.length,0,'drifting between destinations must cancel the tap');
+  send('pointerdown',13);
+  send('pointerup',13);
+  assert.equal(game.describe(8,13),'South Pawn');
+  console.log(pointerType,'cancel, drag and tap passed');
+}
