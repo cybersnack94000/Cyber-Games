@@ -1428,7 +1428,6 @@ players.onchange=()=>{
   previousMode=players.value;
 };
 let cursor=null;
-let boardHelp='';
 const game=createGame(updatePieces);
 function updatePieces(){
   mesh=[];
@@ -1452,7 +1451,7 @@ function updatePieces(){
   gl.bindBuffer(gl.ARRAY_BUFFER,piecesBuffer);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);
   piecesCount=mesh.length/6;
-  document.querySelector('#game-status').textContent=game.message+(boardHelp?' · '+boardHelp:'');
+  document.querySelector('#game-status').textContent=game.message+(cursor?' · '+game.describe(...cursor):'');
   document.querySelector('#turn-badge').textContent=game.message;
   undoButton.disabled=!game.undoReady;
   document.querySelector('#order').textContent=game.order;
@@ -1468,7 +1467,6 @@ function resetLocal(runBots=false){
   const human=players.value==='solo'?Number(seat.value):-1;
   const starter=first.value==='seat'?Math.max(0,human):Number(first.value);
   cursor=null;
-  boardHelp='';
   const localBots={local2:[1,3],local3:[3],local:[],bots:[0,1,2,3]};
   const match=players.value==='bots'?(runBots?'running':'paused'):null;
   game.reset(human,starter,Number(direction.value),localBots[players.value],match);
@@ -1827,7 +1825,7 @@ let spaceJump=false;
 function reset(){
   roomJump.savedPitch=null;roomJump.jumpOffset=0;roomJump.jumpTime=null;spaceJump=false;
   cancelPickup();
-  cursor=null;boardHelp='';updatePieces();
+  cursor=null;updatePieces();
   x=0;y=1.6;z=2.6;overhead=false;boardZoom=1;yaw=0;pitch=-.26;fieldOfView=Math.PI/3;}
 reset();
 document.querySelector('#reset').onclick=reset;
@@ -1890,7 +1888,6 @@ function focusPoint(col,row){
     if(Math.abs(world(row)-z)>hz*.72)z=world(row);
     clampBoardCamera();
   }
-  boardHelp=game.describe(col,row);
   updatePieces();
 }
 const boardSteps={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
