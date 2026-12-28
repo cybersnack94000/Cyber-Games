@@ -1133,27 +1133,31 @@ function pointing(matrix, table) {
 }
 
 async function enterVR() {
-  let session;
+  let session,gl,ended=false;
   enter.disabled = true;
   try {
     // Request directly from the click so the browser can verify user activation.
     session = await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl',{xrCompatible:true,alpha:false});
-    if (!gl) throw Error('WebGL unavailable');
-    await gl.makeXRCompatible();
-    const scene = renderer(gl);
-    session.updateRenderState({baseLayer:new XRWebGLLayer(session,gl),depthNear:0.03,depthFar:15});
-    const reference = await session.requestReferenceSpace('local-floor').catch(()=>session.requestReferenceSpace('local'));
-    let table;
-    dirty = true;
     session.addEventListener('end',()=>{
+      ended=true;
       enter.disabled = false;
       status.textContent = 'VR session ended. You can continue on this page.';
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
     },{once:true});
+    gl = canvas.getContext('webgl',{xrCompatible:true,alpha:false});
+    if (!gl) throw Error('WebGL unavailable');
+    await gl.makeXRCompatible();
+    if(ended)return;
+    const scene = renderer(gl);
+    session.updateRenderState({baseLayer:new XRWebGLLayer(session,gl),depthNear:0.03,depthFar:15});
+    const reference = await session.requestReferenceSpace('local-floor').catch(()=>ended ? null : session.requestReferenceSpace('local'));
+    if(ended)return;
+    let table;
+    dirty = true;
     const held = new WeakMap();
     function aim(event) {
+      if(ended)return;
       const pose = event.frame.getPose(event.inputSource.targetRaySpace,reference);
       if (!pose || !table) return;
       const ray = pointing(pose.transform.matrix,table);
@@ -1194,6 +1198,7 @@ async function enterVR() {
       cells.get(index)?.click();
     });
     function frame(time, xrFrame) {
+      if(ended)return;
       session.requestAnimationFrame(frame);
       const pose = xrFrame.getViewerPose(reference);
       if (!pose) return;
@@ -1216,6 +1221,7 @@ async function enterVR() {
     }
     session.requestAnimationFrame(frame);
   } catch (error) {
+    if(ended)return;
     if (session) await session.end().catch(()=>{});
     enter.disabled = false;
     status.textContent = 'Could not start VR. Check your headset connection and browser permissions.';
