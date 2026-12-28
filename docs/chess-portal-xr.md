@@ -14,3 +14,7 @@ Before merging, verify headset gestures and tracking recovery on hardware, check
 ## Mobile solo regression
 
 On b7ddbaa the extended portal test passed in touch-emulated Chromium. After a local move, switching to solo with South starting cleared history. Three real timed bot replies returned control to South. One takeback emptied history and disabled undo, then the same pawn could move again and receive three more replies. The Node multiplayer and piece suites also passed (56 setups and 108 cases). Only tests and this note changed. Next verify the pending headset and media checks above.
+
+## Offline mixed-player regression
+
+From 3cb3753, python tests/chess.py passed six new games in one offline Chromium session loaded from disk. Both mixed modes passed clockwise and counterclockwise, alongside local and solo. The test checks move history by seat, the next human turn and full takeback with undo disabled. Node tests/chess.cjs, tests/cyber_multiplayer.cjs and tests/cyber_pieces.cjs passed. No game files changed. Headset and live TV checks remain pending before release.
