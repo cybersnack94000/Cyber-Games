@@ -1950,7 +1950,9 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()==='shift'?(e.code==='ShiftRight'?'ShiftRight':'ShiftLeft'):e.key.toLowerCase()));
 const vrMouse={x:0,y:0};
+let cancelXRPress=null;
 function clearPendingInput(){
+  cancelXRPress?.();
   keys.clear();spaceJump=false;
   vrMouse.x=vrMouse.y=0;
   pointer=null;
@@ -2491,10 +2493,15 @@ async function launchVR(){
       if(active.visibilityState!=='visible'){if(press?.mic)voice.release();keys.clear();spaceJump=false;vrMouse.x=vrMouse.y=0;press=null;cancelPickup()}
     });
     keys.clear();spaceJump=false;pointer=null;vrMouse.x=vrMouse.y=0;canvas.focus();
+    cancelXRPress=()=>{
+      if(press?.mic)voice.release();
+      press=null;
+    };
     closing=false;exitButton.hidden=false;vr.hidden=true;
     cancelPickup();session=active;twitchScreen.hidden=true;screenTV.hidden=true;uploadTV();
     active.addEventListener('end',()=>{
-      if(press?.mic)voice.release();
+      cancelXRPress();
+      cancelXRPress=null;
       cancelPickup();
       keys.clear();spaceJump=false;vrMouse.x=vrMouse.y=0;
       if(document.pointerLockElement===canvas)document.exitPointerLock();

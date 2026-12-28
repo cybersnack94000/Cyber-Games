@@ -22,3 +22,7 @@ From 3cb3753, python tests/chess.py passed six new games in one offline Chromium
 ## Focus loss during VR play
 
 Reproduced queued mouse movement surviving window blur before the next XR frame on 4c494bd. Window blur and document hiding now discard pending look, movement, jump and pickup input. The new cyber_controls.cjs test failed before the fix and passed afterward, including fresh input after return. All seven chess Node suites and python tests/cyber_xr.py passed in the cloud. Next check switching windows between mouse movement and headset rendering on hardware. Live TV and Render checks above remain pending.
+
+## Interrupted trigger recovery
+
+On 4bcc579, a destination tap could commit after window blur even when the XR session stayed visible. Clear the session's pending trigger on focus loss and discard the callback on exit. The new tests/cyber_xr.py case failed before the fix and passed afterward in both simulated sessions, including a lost release, a fresh drag and table undo. All seven chess Node suites passed. Next verify controller recovery during real headset window switches and confirm live TV playback before release.

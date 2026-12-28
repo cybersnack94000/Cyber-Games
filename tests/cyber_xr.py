@@ -99,6 +99,25 @@ exercise = """async () => {
     check(height>.43,'Space did not jump');
     const fire=name=>active.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:input}));
     let time=140;
+    // A window switch may interrupt a trigger without an XR visibility event.
+    fire('selectstart'); fire('selectend');
+    z=.259875;
+    fire('selectstart');
+    window.dispatchEvent(new Event('blur'));
+    fire('selectend');
+    check(el('history').children.length===0,'blur committed a stale destination tap');
+    z=.307125;
+    fire('selectstart');
+    window.dispatchEvent(new Event('blur'));
+    // No release arrives for this drag. The next fresh press must still work.
+    fire('selectstart');
+    z=.259875;
+    fire('selectend');
+    check(el('history').children.length===1,'interrupted trigger blocked fresh drag');
+    x=.32; z=.335;
+    fire('selectstart'); fire('selectend');
+    check(el('history').children.length===0,'undo after interrupted trigger');
+    x=.023625; z=.307125;
     for(const lost of [{...sample,getPose:()=>null},{...sample,getViewerPose:()=>null}]){
       fire('selectstart');
       active.tick(time+=10,lost);
