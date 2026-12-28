@@ -2445,12 +2445,15 @@ async function launchVR(){
       return pose;
     }
     let press=null;
+    const inputEvents=new AbortController();
+    const onInput=(type,handler)=>active.addEventListener(type,handler,{signal:inputEvents.signal});
+    active.addEventListener('end',()=>inputEvents.abort(),{once:true});
     function cancelBoardPress(){
       if(!press||press.mic)return;
       press=null;
       cancelPickup();
     }
-    active.addEventListener('selectstart',event=>{
+    onInput('selectstart',event=>{
       if(press||held||active.visibilityState!=='visible')return;
       const source=event.inputSource,ray=aim(event.frame,source);
       const hit=rayHit(ray),action=tableAction(hit);
@@ -2466,7 +2469,7 @@ async function launchVR(){
       press={source,piece,hit,selected:game.selected};
       if(piece)beginPickup(piece,source);
     });
-    active.addEventListener('selectend',event=>{
+    onInput('selectend',event=>{
       if(press?.source!==event.inputSource)return;
       if(press.mic){voice.release();press=null;return}
       const {source,piece,hit,selected}=press;
@@ -2485,10 +2488,10 @@ async function launchVR(){
         else updatePieces();
       }else endPickup(end);
     });
-    active.addEventListener('inputsourceschange',event=>{
+    onInput('inputsourceschange',event=>{
       if(press&&Array.from(event.removed).includes(press.source)){if(press.mic)voice.release();press=null;cancelPickup()}
     });
-    active.addEventListener('visibilitychange',()=>{
+    onInput('visibilitychange',()=>{
       previousTime=undefined;
       if(active.visibilityState!=='visible'){if(press?.mic)voice.release();keys.clear();spaceJump=false;vrMouse.x=vrMouse.y=0;press=null;cancelPickup()}
     });

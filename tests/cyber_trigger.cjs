@@ -23,7 +23,7 @@ for (const handedness of ['left','right']) {
     'const game=createGame(()=>{}); let held=null, overhead=false, previousTime, spaceJump;\n' +
     section('let press=null;', 'keys.clear();spaceJump=false;pointer=null;') +
     '({game, world, aim})', {
-      active, clearTimeout, setTimeout, keys:new Set(), vrMouse:{},
+      active, AbortController, clearTimeout, setTimeout, keys:new Set(), vrMouse:{},
       start:{}, voice:null, updatePieces(){}, exitVR(){exits++;}
     });
   // Native target points straight down. Grip tracking may be unavailable.

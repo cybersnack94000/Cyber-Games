@@ -26,3 +26,7 @@ Reproduced queued mouse movement surviving window blur before the next XR frame 
 ## Interrupted trigger recovery
 
 On 4bcc579, a destination tap could commit after window blur even when the XR session stayed visible. Clear the session's pending trigger on focus loss and discard the callback on exit. The new tests/cyber_xr.py case failed before the fix and passed afterward in both simulated sessions, including a lost release, a fresh drag and table undo. All seven chess Node suites passed. Next verify controller recovery during real headset window switches and confirm live TV playback before release.
+
+## Reconnecting after VR exit
+
+A simulated late visibility event from a closed session canceled a pawn drag in the next session on 79b51a7. Session end now removes all four XR input listeners. The Chromium regression failed before the fix and passed twice afterward, including a late undo attempt. All seven Node suites passed. Next test exit and reentry on a headset while dragging, then verify live TV playback and Render synchronization before release.

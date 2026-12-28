@@ -55,6 +55,7 @@ exercise = """async () => {
   window.interrupt=false;
   const pose = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,1.22,0,1]);
   const views=[0,120].map(x=>({x,projectionMatrix:pose,transform:{inverse:{matrix:pose}}}));
+  let previous;
   for (const hidden of [true,false]) {
     el('toggleTVs').click();
     await el('vr').onclick();
@@ -128,12 +129,21 @@ exercise = """async () => {
       z=.307125;
     }
     fire('selectstart');
+    if(previous){
+      previous.visibilityState='hidden';
+      previous.dispatchEvent(new Event('visibilitychange'));
+    }
     // Looking away from the board with a tracked ray must preserve the drag.
     z=1.5;
     active.tick(time+=10,sample);
     z=.259875;
     fire('selectend');
     check(el('history').children.length===1,'pawn drop');
+    if(previous){
+      x=.32; z=.335;
+      previous.dispatchEvent(Object.assign(new Event('selectstart'),{frame,inputSource:previous.inputSources[0]}));
+      check(el('history').children.length===1,'ended session undid a new session move');
+    }
     x=.32; z=.335;
     fire('selectstart'); fire('selectend');
     check(el('history').children.length===0,'table undo');
@@ -141,6 +151,7 @@ exercise = """async () => {
     fire('selectstart');
     await Promise.resolve();
     check(el('exit-vr').hidden && !el('vr').hidden,'exit');
+    previous=active;
     const late=active.tick;
     active.tick=null;
     late(time+10,{getViewerPose(){throw Error('read pose after exit')}});
