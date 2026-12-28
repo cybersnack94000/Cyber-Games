@@ -70,3 +70,7 @@ Clearing the input left the previous external video link visible. Editing now hi
 ## Unsupported tab capture
 
 Chromium exposed getDisplayMedia but returned NotSupportedError. The game now reports unavailable sharing instead of suggesting a source retry. Verified the native rejection and mock unsupported, cancellation and read errors. Both TV cycles and eight Node suites passed. XR missed a local frame during concurrent testing and passed twice in isolation. Next investigate the short video fixture under load and verify successful tab capture and headset playback on supported hardware.
+
+## XR fixture timing
+
+Delaying the presentation callback 550 ms reproduced the missing red frame with the second track already selected. The test now pauses on loadeddata and checks the decoded source before sampling the TV texture. The delayed probe, isolated XR run, three XR runs alongside the TV suite, both camera cycles and eight Node suites passed. Game unchanged. Next verify successful tab capture and headset playback on supported hardware.

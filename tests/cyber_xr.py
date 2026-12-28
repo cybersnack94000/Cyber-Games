@@ -94,16 +94,26 @@ exercise = """async () => {
     };
     const standbyPixel=window.tvPixel;
     const onStandby=()=>standbyPixel.every((value,i)=>window.tvPixel[i]===value);
+    // Stop at the first decoded frame. A presentation callback can arrive
+    // after a short clip ends under load, when the next URL is already active.
     const waitFrame=player=>new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>reject(Error('fixture timeout')),5000);
-      const failed=()=>{clearTimeout(timer);reject(Error('fixture decode failed'))};
-      player.addEventListener('error',failed,{once:true});
-      player.requestVideoFrameCallback(()=>{
+      const expected=player.src;
+      const listeners=new AbortController();
+      const timer=setTimeout(()=>finish('fixture timeout'),5000);
+      function finish(error){
         clearTimeout(timer);
-        player.removeEventListener('error',failed);
-        player.pause();
+        listeners.abort();
+        if(error)return reject(Error(error));
         resolve();
-      });
+      }
+      player.addEventListener('error',()=>finish('fixture decode failed'),
+                              {signal:listeners.signal});
+      player.addEventListener('loadeddata',()=>{
+        player.pause();
+        if(player.currentSrc!==expected || player.readyState<2 || !player.videoWidth)
+          return finish('unexpected fixture source or missing decoded frame');
+        finish();
+      },{signal:listeners.signal});
     });
     async function clip(color){
       const canvas=document.createElement('canvas');
