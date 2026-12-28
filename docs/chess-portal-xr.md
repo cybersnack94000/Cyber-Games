@@ -46,3 +46,7 @@ On eee02d7 reopening before the queued close event allowed an old picker result 
 ## Local TV shutdown
 
 Clearing local playback now replaces the last video frame in the VR texture with standby. The Chromium test generates a silent red WebM and waits for a presented frame before checking shutdown. It reproduced the stale frame without the reset and passed three times with it. Seven Node suites and the TV camera tests passed. Next verify TV shutdown on a headset and real tab playback before release.
+
+## Local playlist in VR
+
+Two simulated XR runs passed with silent red and blue WebMs generated in Chromium. The test samples the canvas at texture upload after switching tracks, simulates the last track ending with repeat enabled, and checks URL release on switch, repeat and shutdown. Both TV camera cycles and seven Node suites passed. No game changes. Next verify switching, natural repeat and shutdown on a physical headset, plus real tab playback before release.

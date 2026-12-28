@@ -13,10 +13,13 @@ html = html.replace(marker, marker + """
 
 upload = "gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);"
 assert html.count(upload) == 1
-html = html.replace(upload, upload + "window.tvRed=ctx.getImageData(640,360,1,1).data[0];")
+html = html.replace(upload, upload + "window.tvPixel=ctx.getImageData(640,360,1,1).data;")
 
 mock = """
 window.tvDraws = 0;
+window.revoked = new Set();
+const revoke = URL.revokeObjectURL.bind(URL);
+URL.revokeObjectURL = url => { revoke(url); window.revoked.add(url); };
 WebGLRenderingContext.prototype.makeXRCompatible = async () => {};
 window.XRWebGLLayer = class {
   framebuffer = null;
@@ -89,12 +92,22 @@ exercise = """async () => {
       getPose:()=>({transform:{matrix:new Float32Array(
         [1,0,0,0,0,0,-1,0,0,1,0,0,x,1.3,z,1])}})
     };
-    if(!hidden){
-      // Record a silent solid-red fixture entirely in memory.
+    const waitFrame=player=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('fixture timeout')),5000);
+      const failed=()=>{clearTimeout(timer);reject(Error('fixture decode failed'))};
+      player.addEventListener('error',failed,{once:true});
+      player.requestVideoFrameCallback(()=>{
+        clearTimeout(timer);
+        player.removeEventListener('error',failed);
+        player.pause();
+        resolve();
+      });
+    });
+    async function clip(color){
       const canvas=document.createElement('canvas');
       canvas.width=160; canvas.height=90;
       const ctx=canvas.getContext('2d');
-      ctx.fillStyle='red';
+      ctx.fillStyle=color;
       ctx.fillRect(0,0,160,90);
       const stream=canvas.captureStream(15), chunks=[];
       const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
@@ -108,17 +121,16 @@ exercise = """async () => {
       recorder.stop();
       await done;
       stream.getTracks().forEach(t=>t.stop());
+      return new File(chunks,color+'.webm',{type:'video/webm'});
+    }
+    if(!hidden){
       const files=new DataTransfer();
-      files.items.add(new File(chunks,'red.webm',{type:'video/webm'}));
+      for(const color of ['red','blue'])files.items.add(await clip(color));
       el('fileTV').files=files.files;
       el('fileTV').onchange();
       const player=el('screen').querySelector('video');
       player.loop=true;
-      await new Promise((resolve,reject)=>{
-        player.requestVideoFrameCallback(()=>{player.pause();resolve()});
-        player.addEventListener('error',()=>reject(Error('fixture decode failed')));
-        setTimeout(()=>reject(Error('fixture timeout')),5000);
-      });
+      await waitFrame(player);
     }
     window.tvDraws=0; window.tableDraws=0;
     active.tick(100,frame);
@@ -126,10 +138,26 @@ exercise = """async () => {
     check(document.querySelector("canvas").getContext("webgl").getError()===0,"WebGL error");
     check(window.tvDraws===(hidden?0:4),'two TV draws per eye only when visible');
     if(!hidden){
-      const red=()=>window.tvRed>230;
+      const red=()=>window.tvPixel[0]>230 && window.tvPixel[2]<30;
       check(red(),'missing local frame');
       const player=el('screen').querySelector('video');
+      const first=player.src;
+      el('trackTV').selectedIndex=1;
+      el('replayTV').click();
+      await waitFrame(player);
+      active.tick(102,frame);
+      check(window.tvPixel[2]>230 && window.tvPixel[0]<30,'missing blue frame after switch');
+      const second=player.src;
+      check(first!==second && window.revoked.has(first),'first URL not released');
+      el('repeatTV').checked=true;
+      player.dispatchEvent(new Event('ended'));
+      await waitFrame(player);
+      active.tick(104,frame);
+      check(red() && el('trackTV').selectedIndex===0,'repeat did not restore first frame');
+      const last=player.src;
+      check(last!==second && window.revoked.has(second),'second URL not released');
       el('offTV').click();
+      check(window.revoked.has(last),'final URL not released');
       check(!player.hasAttribute('src') && player.paused,'video still active');
       check(!red(),'VR retained the last local frame after TV off');
     }
