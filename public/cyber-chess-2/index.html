@@ -2863,7 +2863,8 @@ function stopTwitch(){
 }
 twitchMirror.onclick=async()=>{
   if(twitchFeed.srcObject){stopTwitch();twitchNote.textContent='Sharing stopped.';return}
-  if(!navigator.mediaDevices?.getDisplayMedia){twitchNote.textContent='Tab sharing unavailable. Open the game in desktop Chrome or Edge.';return}
+  const unavailable='Tab sharing unavailable. Open the game in desktop Chrome or Edge.';
+  if(!navigator.mediaDevices?.getDisplayMedia){twitchNote.textContent=unavailable;return}
   const attempt=++twitchGeneration;
   twitchMirror.disabled=true;
   twitchNote.textContent='Select the tab playing Twitch, then click Share.';
@@ -2890,7 +2891,11 @@ twitchMirror.onclick=async()=>{
     await twitchFeed.play();ready();
   }catch(e){
     if(attempt!==twitchGeneration)return;
-    stopTwitch();twitchNote.textContent=e.name==='NotAllowedError'?'Sharing cancelled or blocked. Select Share Twitch tab to retry.':'Could not start tab playback. Check the source tab and retry.';
+    const unsupported=!twitchFeed.srcObject&&e.name==='NotSupportedError';
+    stopTwitch();
+    if(unsupported)twitchNote.textContent=unavailable;
+    else if(e.name==='NotAllowedError')twitchNote.textContent='Sharing cancelled or blocked. Select Share Twitch tab to retry.';
+    else twitchNote.textContent='Could not start tab playback. Check the source tab and retry.';
   }finally{if(attempt===twitchGeneration)twitchMirror.disabled=false}
 };
 window.addEventListener('pagehide',stopTwitch);

@@ -29,6 +29,19 @@ with sync_playwright() as driver:
       const devices = navigator.mediaDevices;
       const original = devices.getDisplayMedia;
       try {
+        el('twitchMenu').click();
+        for (const [name,expected] of [
+          ['NotSupportedError','Tab sharing unavailable'],
+          ['NotAllowedError','Sharing cancelled or blocked'],
+          ['NotReadableError','Could not start tab playback']
+        ]) {
+          devices.getDisplayMedia = async () => { throw new DOMException('fixture', name); };
+          await el('twitchMirror').onclick();
+          if (!el('twitchNote').textContent.includes(expected) ||
+              el('twitchMirror').disabled || el('twitchPreview').srcObject)
+            throw Error('Incorrect sharing recovery for ' + name);
+        }
+        el('twitchClose').click();
         for (const dismiss of ['button', 'dialog', 'reopen']) {
           let resolve;
           devices.getDisplayMedia = () => new Promise(done => resolve = done);

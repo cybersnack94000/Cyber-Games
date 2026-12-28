@@ -66,3 +66,7 @@ Chromium rejected a malformed WebM appended after the playlist ended. The test c
 ## Offline YouTube fallback
 
 Clearing the input left the previous external video link visible. Editing now hides the link and removes its destination. The new offline Chromium test failed before the fix and passed two link cycles without network requests afterward. All eight Node suites, simulated XR and both TV camera cycles passed. Next verify headset and real tab playback before release.
+
+## Unsupported tab capture
+
+Chromium exposed getDisplayMedia but returned NotSupportedError. The game now reports unavailable sharing instead of suggesting a source retry. Verified the native rejection and mock unsupported, cancellation and read errors. Both TV cycles and eight Node suites passed. XR missed a local frame during concurrent testing and passed twice in isolation. Next investigate the short video fixture under load and verify successful tab capture and headset playback on supported hardware.
