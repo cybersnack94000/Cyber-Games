@@ -2691,10 +2691,12 @@ function playTrack(index){
   };
   if(localURL)URL.revokeObjectURL(localURL);
   localURL=URL.createObjectURL(file);
-  player.src=localURL;
+  // The same player can be reused before a previous play promise settles.
+  const attemptURL=localURL;
+  player.src=attemptURL;
   if(player.parentNode!==screenTV)screenTV.replaceChildren(player);
   player.play().catch(err=>{
-    if(player===localPlayer&&err.name==='NotAllowedError')note.textContent='Press Play on the screen to start.';
+    if(attemptURL===localURL&&err.name==='NotAllowedError')note.textContent='Press Play on the screen to start.';
   });
 }
 chooseTV.onclick=()=>picker.click();

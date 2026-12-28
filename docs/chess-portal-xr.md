@@ -50,3 +50,7 @@ Clearing local playback now replaces the last video frame in the VR texture with
 ## Local playlist in VR
 
 Two simulated XR runs passed with silent red and blue WebMs generated in Chromium. The test samples the canvas at texture upload after switching tracks, simulates the last track ending with repeat enabled, and checks URL release on switch, repeat and shutdown. Both TV camera cycles and seven Node suites passed. No game changes. Next verify switching, natural repeat and shutdown on a physical headset, plus real tab playback before release.
+
+## Delayed playback warnings
+
+A rejected play promise could show a stale Press Play prompt after a successful replay on the same video element. Each attempt now checks its unique blob URL. The deferred-promise regression failed before the fix and passed twice afterward in cloud V8 with mocked media and module loading. The terminal was unavailable. Next run node tests/cyber_playlist.cjs, the other Node suites and Chromium TV/XR tests, then verify headset and tab playback before release.
