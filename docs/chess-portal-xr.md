@@ -58,3 +58,7 @@ A rejected play promise could show a stale Press Play prompt after a successful 
 ## Natural playlist completion
 
 Replaced the synthetic ended event with Chromium playback through the end of each silent WebM. Two simulated XR runs verified repeat, automatic advance, stopping with repeat disabled and URL cleanup. All eight Node suites including the delayed warning check and both Chromium camera cycles passed on the 257bfa1 game. Next check playback and shutdown on a physical headset and real tab sharing before release.
+
+## Local video error recovery
+
+Chromium rejected a malformed WebM appended after the playlist ended. The test checks the error message, standby pixel, closed VR dialog, release of blob URLs and recovery by selecting a valid track. Two simulated XR runs and all eight Node suites passed. No game change needed. Next verify physical headset playback and real tab sharing before release.

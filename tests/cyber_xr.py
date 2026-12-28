@@ -92,6 +92,8 @@ exercise = """async () => {
       getPose:()=>({transform:{matrix:new Float32Array(
         [1,0,0,0,0,0,-1,0,0,1,0,0,x,1.3,z,1])}})
     };
+    const standbyPixel=window.tvPixel;
+    const onStandby=()=>standbyPixel.every((value,i)=>window.tvPixel[i]===value);
     const waitFrame=player=>new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('fixture timeout')),5000);
       const failed=()=>{clearTimeout(timer);reject(Error('fixture decode failed'))};
@@ -177,10 +179,38 @@ exercise = """async () => {
       await finishTrack();
       check(player.ended && player.src===finalURL && el('trackTV').selectedIndex===1,
             'playlist restarted with repeat disabled');
+      // Appending to an exhausted queue starts the added file immediately.
+      const broken=new DataTransfer();
+      broken.items.add(new File(['invalid'],'broken.webm',{type:'video/webm'}));
+      const failed=new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('missing decode failure')),5000);
+        player.addEventListener('error',()=>{
+          clearTimeout(timer);
+          resolve();
+        },{once:true});
+      });
+      el('fileTV').files=broken.files;
+      el('fileTV').onchange();
+      await failed;
+      const failedURL=player.src;
+      check(player.error && el('tvnote').textContent.includes('Cannot play'),
+            'missing playback error');
+      check(!el('remote').open && window.revoked.has(finalURL),
+            'failed track opened a dialog in VR or retained previous URL');
+      active.tick(107,frame);
+      check(onStandby(),'old frame visible after error');
+      el('trackTV').selectedIndex=0;
+      el('replayTV').click();
+      await waitFrame(player);
+      active.tick(108,frame);
+      check(red() && !player.error && !el('tvnote').textContent,
+            'failed to recover playback after invalid file');
+      check(window.revoked.has(failedURL),'failed track URL not released');
+      const recoveredURL=player.src;
       el('offTV').click();
-      check(window.revoked.has(finalURL),'final URL not released');
+      check(window.revoked.has(recoveredURL),'final URL not released');
       check(!player.hasAttribute('src') && player.paused,'video still active');
-      check(!red(),'VR retained the last local frame after TV off');
+      check(onStandby(),'VR retained the last local frame after TV off');
     }
     // Observe the actual reference-space offset without rendering extra eyes.
     const key=(type,key,code)=>document.querySelector('canvas').dispatchEvent(
