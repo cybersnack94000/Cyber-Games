@@ -129,7 +129,6 @@ exercise = """async () => {
       el('fileTV').files=files.files;
       el('fileTV').onchange();
       const player=el('screen').querySelector('video');
-      player.loop=true;
       await waitFrame(player);
     }
     window.tvDraws=0; window.tableDraws=0;
@@ -149,15 +148,37 @@ exercise = """async () => {
       check(window.tvPixel[2]>230 && window.tvPixel[0]<30,'missing blue frame after switch');
       const second=player.src;
       check(first!==second && window.revoked.has(first),'first URL not released');
+      // Resume from the sampled frame and let Chromium deliver a real ended event.
+      async function finishTrack(){
+        const ended=new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>reject(Error('track did not end')),5000);
+          player.addEventListener('ended',()=>{
+            clearTimeout(timer);
+            resolve();
+          },{once:true});
+        });
+        await Promise.all([player.play(),ended]);
+      }
       el('repeatTV').checked=true;
-      player.dispatchEvent(new Event('ended'));
+      await finishTrack();
       await waitFrame(player);
       active.tick(104,frame);
       check(red() && el('trackTV').selectedIndex===0,'repeat did not restore first frame');
       const last=player.src;
       check(last!==second && window.revoked.has(second),'second URL not released');
+      el('repeatTV').checked=false;
+      await finishTrack();
+      await waitFrame(player);
+      active.tick(106,frame);
+      check(el('trackTV').selectedIndex===1 && window.tvPixel[2]>230 &&
+            window.tvPixel[0]<30,'automatic advance did not show blue');
+      const finalURL=player.src;
+      check(window.revoked.has(last),'repeated track URL not released');
+      await finishTrack();
+      check(player.ended && player.src===finalURL && el('trackTV').selectedIndex===1,
+            'playlist restarted with repeat disabled');
       el('offTV').click();
-      check(window.revoked.has(last),'final URL not released');
+      check(window.revoked.has(finalURL),'final URL not released');
       check(!player.hasAttribute('src') && player.paused,'video still active');
       check(!red(),'VR retained the last local frame after TV off');
     }

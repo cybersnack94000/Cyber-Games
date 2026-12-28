@@ -54,3 +54,7 @@ Two simulated XR runs passed with silent red and blue WebMs generated in Chromiu
 ## Delayed playback warnings
 
 A rejected play promise could show a stale Press Play prompt after a successful replay on the same video element. Each attempt now checks its unique blob URL. The deferred-promise regression failed before the fix and passed twice afterward in cloud V8 with mocked media and module loading. The terminal was unavailable. Next run node tests/cyber_playlist.cjs, the other Node suites and Chromium TV/XR tests, then verify headset and tab playback before release.
+
+## Natural playlist completion
+
+Replaced the synthetic ended event with Chromium playback through the end of each silent WebM. Two simulated XR runs verified repeat, automatic advance, stopping with repeat disabled and URL cleanup. All eight Node suites including the delayed warning check and both Chromium camera cycles passed on the 257bfa1 game. Next check playback and shutdown on a physical headset and real tab sharing before release.
