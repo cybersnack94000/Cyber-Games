@@ -15,6 +15,10 @@ upload = "gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface
 assert html.count(upload) == 1
 html = html.replace(upload, upload + "window.tvPixel=ctx.getImageData(640,360,1,1).data;")
 
+shared_upload = upload.replace("surface", "twitchCanvas")
+assert html.count(shared_upload) == 1
+html = html.replace(shared_upload, shared_upload + "window.sharedPixel=ctx.getImageData(640,360,1,1).data;")
+
 mock = """
 window.tvDraws = 0;
 window.revoked = new Set();
@@ -80,6 +84,29 @@ exercise = """async () => {
   let previous;
   for (const hidden of [true,false]) {
     el('toggleTVs').click();
+    const sharedStandby=window.sharedPixel;
+    let sharedTrack;
+    if(!hidden){
+      // Exercise the actual preview and texture with a silent, in-memory video stream.
+      const source=document.createElement('canvas');
+      source.width=160; source.height=90;
+      const ctx=source.getContext('2d');
+      const stream=source.captureStream(15);
+      sharedTrack=stream.getVideoTracks()[0];
+      sharedTrack.getSettings=()=>({displaySurface:'browser'});
+      const devices=navigator.mediaDevices;
+      const original=devices.getDisplayMedia;
+      try{
+        devices.getDisplayMedia=async()=>stream;
+        el('twitchMenu').click();
+        const accepted=el('twitchMirror').onclick();
+        ctx.fillStyle='lime';
+        ctx.fillRect(0,0,160,90);
+        await accepted;
+        check(el('twitchPreview').srcObject===stream,'missing shared preview');
+        el('twitchClose').click();
+      }finally{ devices.getDisplayMedia=original; }
+    }
     await el('vr').onclick();
     check(active.tick && !el('exit-vr').hidden,'launch');
     check(!el('status').textContent,'stale launch error after retry');
@@ -151,6 +178,17 @@ exercise = """async () => {
     if(!hidden){
       const red=()=>window.tvPixel[0]>230 && window.tvPixel[2]<30;
       check(red(),'missing local frame');
+      check(window.sharedPixel[1]>230 && window.sharedPixel[0]<30 &&
+            window.sharedPixel[2]<30,'shared TV lost its frame during VR launch');
+      // stop() alone does not dispatch the browser's external termination event.
+      sharedTrack.stop();
+      sharedTrack.dispatchEvent(new Event('ended'));
+      active.tick(101,frame);
+      check(!el('twitchPreview').srcObject && el('twitchPreview').hidden &&
+            !el('twitchMirror').disabled,'ended share still attached');
+      check(sharedStandby.every((v,i)=>window.sharedPixel[i]===v),
+            'ended share retained its last frame');
+      check(red(),'ending share interrupted local video');
       const player=el('screen').querySelector('video');
       const first=player.src;
       el('trackTV').selectedIndex=1;

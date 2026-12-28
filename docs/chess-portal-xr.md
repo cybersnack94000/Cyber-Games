@@ -74,3 +74,7 @@ Chromium exposed getDisplayMedia but returned NotSupportedError. The game now re
 ## XR fixture timing
 
 Delaying the presentation callback 550 ms reproduced the missing red frame with the second track already selected. The test now pauses on loadeddata and checks the decoded source before sampling the TV texture. The delayed probe, isolated XR run, three XR runs alongside the TV suite, both camera cycles and eight Node suites passed. Game unchanged. Next verify successful tab capture and headset playback on supported hardware.
+
+## Shared TV shutdown in VR
+
+A synthetic green canvas stream and red local WebM reached separate texture uploads. Simulating external capture termination detached the preview and restored standby without disturbing local playback. Removing the standby upload in a temporary copy failed the new check. Two simulated XR runs and eight Node suites passed on the unchanged game. Next verify native tab capture and headset playback on supported hardware.
