@@ -1,0 +1,12 @@
+# Chess portal integration
+
+Combined Four Player launchers and gestures (72c437d) with the eight Cyber Chess 2 changes from 417e60f. Both original branches remain intact.
+
+Cloud checks passed on the static site. Run from the repository root with Chromium on PATH and Python Playwright installed.
+
+- python tests/portal.py checks six unique local links and their HTTP page titles, four legacy URLs and a mobile Cyber Chess 2 pawn move.
+- python tests/vr_session.py and python tests/cyber_xr.py exercise simulated XR sessions.
+- python tests/cyber_tv.py checks camera stability with external playback isolated.
+- Run each tests/cyber_*.cjs file with Node for controls, seats and triggers.
+
+Before merging, verify headset gestures and tracking recovery on hardware, check real TV playback and reconcile Render's observed 4fadfa6 with main at 571d96e. Recheck branch differences and rerun tests against current main. No deployment requested by this checkpoint.

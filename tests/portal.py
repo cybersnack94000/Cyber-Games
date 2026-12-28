@@ -16,6 +16,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.on("pageerror", lambda error: errors.append(str(error)))
     root = f"http://127.0.0.1:{server.server_port}/"
     assert page.goto(root).ok
+    editions = {
+        "cyber-chess-2": "Cyber Chess 2",
+        "four-player-2d": "Four Player Chess",
+        "four-player-3d": "Four Player Chess 3D",
+        "four-player-vr": "4 Players VR Chess",
+        "xiangqi-3d": "4 Players VR 象棋 · Detailed Edition",
+        "xiangqi-wood": "4 Players 象棋",
+    }
+    for slug, title in editions.items():
+        link = page.locator(f'a[href="./{slug}/"]')
+        expect(link).to_have_count(1)
+        response = page.request.get(link.evaluate("a => a.href"))
+        assert response.ok and f"<title>{title}</title>" in response.text(), slug
     for slug in ("cyber-chess2", "cyber-chess", "cyber-chess-vr-room", "cyber-chess-vr-room-extra"):
         expect(page.locator(f'a[href="https://{slug}.bracedgrove8.chatgpt.site/"]')).to_have_count(1)
     page.locator('a[href="./cyber-chess-2/"]').tap()
@@ -34,4 +47,4 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert not errors, errors
     browser.close()
     server.shutdown()
-    print("Legacy links, HTTP launcher and mobile pawn move passed")
+    print("Six editions, legacy links, HTTP launcher and mobile pawn move passed")

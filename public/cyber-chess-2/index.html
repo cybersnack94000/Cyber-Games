@@ -172,7 +172,7 @@ body:not(.menu-hidden) #turn-badge{display:none}
   <button id="undo" disabled="">Take back moves</button>
   <details open=""><summary>VR and view controls</summary>
     <div class="view-actions"><button id="board-view">Board View</button><button id="reset">Reset View</button><button id="vr" disabled="">Enter VR</button>
-  <button id="tvMenu">YouTube TV</button><button id="twitchMenu">Twitch TV</button></div>
+  <button id="tvMenu">YouTube TV</button><button id="twitchMenu">Twitch TV</button><button type="button" id="toggleTVs" aria-controls="screen twitchScreen">Hide both TVs</button></div>
     <label for="laser-angle">Laser angle · <output id="laser-degrees">160°</output></label>
     <input id="laser-angle" style="width:100%" type="range" min="15" max="225" step="1" value="160">
     <p id="status" role="status">VR unavailable in this browser. Check headset connection and WebXR support.</p>
@@ -1744,13 +1744,13 @@ function draw(p,v,seatPass=false) {
   gl.bindTexture(gl.TEXTURE_2D,muralTexture);
   drawBuffer(muralBuffer,christmasMuralMesh.length/6);
   gl.uniform1f(material,0);
-  if(!session&&!seatPass&&!screenTV.hidden){
+  if(!tvsHidden&&!session&&!seatPass&&!screenTV.hidden){
     gl.uniform1f(material,5);drawBuffer(tvMesh,6);gl.uniform1f(material,0);
   }
-  if(session&&!seatPass){
+  if(!tvsHidden&&session&&!seatPass){
     gl.uniform1f(material,2);gl.bindTexture(gl.TEXTURE_2D,tvTexture);drawBuffer(tvMesh,6);gl.uniform1f(material,0);
   }
-  if(!seatPass&&(seatMode||session||twitchFeed.srcObject)){
+  if(!tvsHidden&&!seatPass&&(seatMode||session||twitchFeed.srcObject)){
     gl.uniform1f(material,2);gl.bindTexture(gl.TEXTURE_2D,seatMode?seatTarget.texture:twitchTexture);drawBuffer(seatMode?seatTarget.mesh:twitchMesh,6);gl.uniform1f(material,0);
   }
   drawChristmasTree();
@@ -1923,7 +1923,7 @@ window.addEventListener('keydown',e=>{
     if(!e.repeat)spaceJump=true;
     return;
   }
-  if(session && ['w','a','s','d','b'].includes(key) && !e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(session && ['w','a','s','d'].includes(key) && !e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault();keys.add(key);return;
   }
   if(e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button, select, input, video')) return;
@@ -2208,7 +2208,7 @@ function stickStep(sources,m,dt,pressed=new Set()){
   const speed=1.35*runFactor(pressed)*Math.min(.05,Math.max(0,dt))/(Math.max(1,Math.hypot(u,v))*len);
   return [(m[10]*u+m[8]*v)*speed,(-m[8]*u+m[10]*v)*speed];
 }
-function updateLook(nav,sources,dt,mouse,eyeY,keyboardB=false,keyboardJump=false){
+function updateLook(nav,sources,dt,mouse,eyeY,keyboardJump=false){
   const [u,v]=readStick(sources,'right');
   nav.yaw-=u*dt*1.45+mouse.x*.003;
   const pitchDelta=-v*dt*1.05-mouse.y*.003;
@@ -2225,12 +2225,11 @@ function updateLook(nav,sources,dt,mouse,eyeY,keyboardB=false,keyboardJump=false
   const fresh=down&~nav.down;
   nav.down=down;
   // Apply the seated-to-standing difference once, even with a local tracking origin.
-  if(!nav.stood && ((fresh&10)||keyboardB)){
+  if(!nav.stood && (fresh&10)){
     if(nav.savedPitch!=null){
       nav.pitch=nav.savedPitch;nav.savedPitch=null;
-      nav.height=nav.baseHeight??0;
     }
-    nav.height+=1.65-1.22;
+    nav.height=(nav.baseHeight??0)+(1.65-1.22);
     nav.stood=true;
   }
   advanceJump(nav,dt,(fresh&5)||keyboardJump);
@@ -2312,7 +2311,7 @@ function desktop(time) {
   const f=1/Math.tan(fieldOfView/2);
   const near=Math.max(.0006,Math.min(.03,(y-boardY-.047)*.45));
   if(seatMode)twitchScreen.hidden=true;
-  else if(twitchFeed.srcObject){twitchScreen.hidden=true;uploadTwitch()}
+  else if(twitchFeed.srcObject){twitchScreen.hidden=true;if(!tvsHidden)uploadTwitch()}
   else placeTV(right,up,back,f*Math.min(canvas.clientWidth,canvas.clientHeight)/2,canvas.clientWidth,canvas.clientHeight,twitchScreen,twitchAngle);
   placeTV(right,up,back,f*Math.min(canvas.clientWidth,canvas.clientHeight)/2,canvas.clientWidth,canvas.clientHeight);
   const far=30;
@@ -2397,15 +2396,25 @@ vr.onclick=()=>{
 };
 async function launchVR(){
   vr.disabled=true;
-  let active;
+  let active,ended=false;
   try {
     active=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+    // Headset exit can arrive while WebGL or reference space setup is pending.
+    active.addEventListener('end',()=>{
+      ended=true;
+      if(session!==active)checkSupport();
+    },{once:true});
     await gl.makeXRCompatible();
+    if(ended)return;
     const layer=new XRWebGLLayer(active,gl);
     active.updateRenderState({baseLayer:layer,depthNear:.005});
     let floor,eyeOffset=0;
     try{floor=await active.requestReferenceSpace('local-floor')}
-    catch{floor=await active.requestReferenceSpace('local');eyeOffset=1.65}
+    catch{
+      if(ended)return;
+      floor=await active.requestReferenceSpace('local');eyeOffset=1.65;
+    }
+    if(ended)return;
     const nav={x:0,z:1.25,yaw:0,pitch:0,height:eyeOffset,baseHeight:eyeOffset,head:0,down:0};
     let start=floor,previousTime;
     function rayHit(m){
@@ -2415,7 +2424,8 @@ async function launchVR(){
       if(!grip)return frame.getPose(source.targetRaySpace,start)?.transform.matrix;
       // Keep the calibrated pitch relative to the physical grip, independent of the model.
       const base=source.gripSpace?frame.getPose(source.gripSpace,start)?.transform.matrix:null;
-      return laserPose(base||grip,grip);
+      // The native ray already includes its aim angle when grip tracking is absent.
+      return base ? laserPose(base,grip) : frame.getPose(source.targetRaySpace,start)?.transform.matrix;
     }
     function controllerGrip(frame,source){
       if(source.hand||!['left','right'].includes(source.handedness))return null;
@@ -2428,8 +2438,13 @@ async function launchVR(){
       return pose;
     }
     let press=null;
+    function cancelBoardPress(){
+      if(!press||press.mic)return;
+      press=null;
+      cancelPickup();
+    }
     active.addEventListener('selectstart',event=>{
-      if(press||held||active.visibilityState==='hidden')return;
+      if(press||held||active.visibilityState!=='visible')return;
       const source=event.inputSource,ray=aim(event.frame,source);
       const hit=rayHit(ray),action=tableAction(hit);
       if(action===2){press={source,mic:true};voice.press();return}
@@ -2450,7 +2465,12 @@ async function launchVR(){
       const {source,piece,hit,selected}=press;
       press=null;
       const end=rayHit(aim(event.frame,source)),pt=boardPoint(end);
-      if(!piece){if(pt&&game.selected===selected)choosePoint(hit);return}
+      if(!piece){
+        // A destination tap must finish on the square where it began.
+        const start=boardPoint(hit);
+        if(pt&&start&&pt[0]===start[0]&&pt[1]===start[1]&&game.selected===selected)choosePoint(hit);
+        return;
+      }
       if(held?.source!==source)return;
       if(pt&&pt[0]===piece.x&&pt[1]===piece.y){
         held=null;
@@ -2478,11 +2498,12 @@ async function launchVR(){
       checkSupport();
     },{once:true});
     function frame(time,xrFrame) {
+      if(session!==active||ended)return;
       active.requestAnimationFrame(frame);
       const raw=xrFrame.getViewerPose(floor);
       const dt=Math.max(0,Math.min(.05,(time-(previousTime??time))/1000));
       previousTime=time;
-      if(!raw)return;
+      if(!raw){cancelBoardPress();return}
       const m=raw.transform.matrix;
       if(!nav.last)nav.last=[m[12],m[14]];
       const px=m[12]-nav.last[0],pz=m[14]-nav.last[1];
@@ -2492,21 +2513,24 @@ async function launchVR(){
       if(Math.hypot(m[8],m[10])>.01)nav.head=Math.atan2(m[8],m[10]);
       if(active.visibilityState==='visible'){
         consumePosture(keys,nav,eyeOffset,m);
-        updateLook(nav,active.inputSources,dt,vrMouse,m[13],keys.has('b'),spaceJump);spaceJump=false;
+        updateLook(nav,active.inputSources,dt,vrMouse,m[13],spaceJump);spaceJump=false;
         const h=nav.head+nav.yaw;
         const [dx,dz]=boundedStep(nav.x,nav.z,...stickStep(active.inputSources,{8:Math.sin(h),10:Math.cos(h)},dt,keys));
         nav.x+=dx;nav.z+=dz;
       }
       start=vrSpace(floor,m,nav,nav.head+nav.yaw);
       const pose=xrFrame.getViewerPose(start);
-      if(!pose)return;
+      if(!pose){cancelBoardPress();return}
 
       const hover=new Set();
+      let lostRay=false;
       const saved=mesh;mesh=[];grips.length=0;
       for(const source of active.inputSources){
         if(source.targetRayMode!=='tracked-pointer')continue;
         const grip=controllerGrip(xrFrame,source);
         const ray=aim(xrFrame,source,grip),hit=rayHit(ray);
+        // A tracked ray may miss the board. Only a missing ray breaks the gesture.
+        if(!ray&&press?.source===source)lostRay=true;
         if(held?.source===source)movePickup(hit);
         const row=tableAction(hit);
         const over=row>=0;
@@ -2518,11 +2542,12 @@ async function launchVR(){
       gl.bindBuffer(gl.ARRAY_BUFFER,xrBuffer);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.DYNAMIC_DRAW);
       mesh=saved;
+      if(lostRay)cancelBoardPress();
       updateSeatView(time);
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      if(localURL)uploadTV();
-      if(twitchFeed.srcObject)uploadTwitch();
+      if(!tvsHidden&&localURL)uploadTV();
+      if(!tvsHidden&&twitchFeed.srcObject)uploadTwitch();
       for(const eye of pose.views) {
         const rect=layer.getViewport(eye);
         gl.viewport(rect.x,rect.y,rect.width,rect.height);
@@ -2532,6 +2557,7 @@ async function launchVR(){
     }
     active.requestAnimationFrame(frame);
   } catch (error) {
+    if(ended)return;
     if(active) await active.end().catch(()=>{});
     session=null;exitButton.hidden=true;vr.hidden=false;closing=false;
     vr.disabled=false;
@@ -2542,6 +2568,13 @@ async function launchVR(){
 const tvEl=id=>document.getElementById(id);
 const screenTV=tvEl('screen'),remote=tvEl('remote'),note=tvEl('tvnote'),external=tvEl('externalTV');
 const standby=tvEl('standby');
+let tvsHidden=false;
+function setTVVisibility(hidden){
+  tvsHidden=hidden;
+  tvEl('toggleTVs').textContent=hidden?'Show both TVs':'Hide both TVs';
+  if(hidden)screenTV.hidden=twitchScreen.hidden=true;
+}
+tvEl('toggleTVs').onclick=()=>setTVVisibility(!tvsHidden);
 const openTV=()=>{keys.clear();spaceJump=false;remote.showModal()};
 tvEl('tvMenu').onclick=standby.onclick=openTV;
 tvEl('dismiss').onclick=()=>remote.close();
@@ -2556,6 +2589,7 @@ function videoID(raw){
   }catch{return null}
 }
 function lookTV(){
+  setTVVisibility(false);
   reset();y=1.79;z=-3.05;pitch=0;fieldOfView=1.12;
   if(!menu.hidden)toggle.click();
   remote.close();
@@ -2589,7 +2623,7 @@ function placeTV(right,up,back,focal,w,h,panel=screenTV,angle=0){
   const a=col(across(right),across(up),-across(back));
   const b=col(-right[1]*tvScale,-up[1]*tvScale,back[1]*tvScale);
   const c=col(dot(right),dot(up),-dot(back));
-  panel.hidden=overhead||x*sin+z*cos<=tvZ||c[3]+Math.min(0,a[3]*960)+Math.min(0,b[3]*540)<.04;
+  panel.hidden=tvsHidden||overhead||x*sin+z*cos<=tvZ||c[3]+Math.min(0,a[3]*960)+Math.min(0,b[3]*540)<.04;
   if(!panel.hidden)panel.style.transform='matrix3d('+[...a,...b,0,0,1,0,...c].join(',')+')';
 }
 const picker=tvEl('fileTV'),localName=tvEl('localName');
@@ -2850,7 +2884,7 @@ function createSeatTarget(){
   return {texture,buffer,depth,mesh:makeBuffer(vertices,gl.STATIC_DRAW),...seatCamera()};
 }
 function updateSeatView(time){
-  if(!seatMode||time-lastSeatFrame<1000/24)return;
+  if(tvsHidden||!seatMode||time-lastSeatFrame<1000/24)return;
   lastSeatFrame=time;
   gl.bindFramebuffer(gl.FRAMEBUFFER,seatTarget.buffer);
   gl.viewport(0,0,1280,720);
