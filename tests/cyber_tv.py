@@ -29,13 +29,14 @@ with sync_playwright() as driver:
       const devices = navigator.mediaDevices;
       const original = devices.getDisplayMedia;
       try {
-        for (const dismiss of ['button', 'dialog']) {
+        for (const dismiss of ['button', 'dialog', 'reopen']) {
           let resolve;
           devices.getDisplayMedia = () => new Promise(done => resolve = done);
           el('twitchMenu').click();
           const pending = el('twitchMirror').onclick();
           if (dismiss === 'button') el('twitchClose').click();
           else el('twitchRemote').close();
+          if (dismiss === 'reopen') el('twitchMenu').click();
           const canvas = document.createElement('canvas');
           const stream = canvas.captureStream();
           const track = stream.getVideoTracks()[0];
@@ -44,7 +45,24 @@ with sync_playwright() as driver:
           resolve(stream);
           await pending;
           if (track.readyState !== "ended" || el('twitchPreview').srcObject || el('twitchMirror').disabled)
-            throw Error('Dismissed picker did not release its late stream');
+            throw Error('Late stream survived ' + dismiss);
+          if (dismiss === 'reopen') {
+            // A new request must work, and closing after acceptance must preserve playback.
+            const fresh = canvas.captureStream();
+            const next = fresh.getVideoTracks()[0];
+            next.getSettings = () => ({displaySurface:'browser'});
+            devices.getDisplayMedia = async () => fresh;
+            const accepted = el('twitchMirror').onclick();
+            canvas.getContext('2d').fillRect(0,0,30,30);
+            await accepted;
+            el('twitchClose').click();
+            el('twitchMenu').click();
+            if (el('twitchPreview').srcObject !== fresh || next.readyState !== 'live')
+              throw Error('Reopening interrupted active playback');
+            el('twitchMirror').click();
+            if (next.readyState !== 'ended') throw Error('Stop sharing failed');
+            el('twitchClose').click();
+          }
         }
       } finally { devices.getDisplayMedia = original; }
     }""")

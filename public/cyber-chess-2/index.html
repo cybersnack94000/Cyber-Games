@@ -2402,7 +2402,7 @@ vr.onclick=()=>{
   if(!twitchFeed.srcObject&&twitchScreen.querySelector('iframe')){
     tvEl('twitchSkip').hidden=false;
     twitchNote.textContent='Desktop video stays in the browser. Share the Twitch tab for headset playback.';
-    twitchRemote.showModal();return;
+    openTwitchRemote();return;
   }
   return launchVR();
 };
@@ -2740,7 +2740,7 @@ uploadTV();
 
 const twitchScreen=tvEl('twitchScreen'),twitchRemote=tvEl('twitchRemote'),twitchStandby=tvEl('twitchStandby');
 const twitchNote=tvEl('twitchNote'),twitchLink=tvEl('twitchLink'),twitchExternal=tvEl('twitchExternal');
-tvEl('twitchMenu').onclick=twitchStandby.onclick=()=>{keys.clear();spaceJump=false;twitchRemote.showModal();twitchLink.focus()};
+tvEl('twitchMenu').onclick=twitchStandby.onclick=()=>{keys.clear();spaceJump=false;openTwitchRemote();twitchLink.focus()};
 tvEl('twitchClose').onclick=()=>twitchRemote.close();
 function viewTwitch(){
   twitchRemote.close();lookTV();yaw=twitchAngle;x=z*Math.sin(yaw);z*=Math.cos(yaw);
@@ -2791,13 +2791,22 @@ const twitchCanvas=document.createElement('canvas');
 twitchCanvas.width=1280;twitchCanvas.height=720;
 const twitchCtx=twitchCanvas.getContext('2d');
 let twitchGeneration=0,lastTwitchTime=-1;
-twitchRemote.onclose=()=>{
-  tvEl('twitchSkip').hidden=true;
-  if(!twitchRemote.open && twitchMirror.disabled && !twitchFeed.srcObject){
+function cancelPendingShare(){
+  if(twitchMirror.disabled && !twitchFeed.srcObject){
     ++twitchGeneration;
     twitchMirror.disabled=false;
     twitchNote.textContent='';
   }
+}
+function openTwitchRemote(){
+  // A dialog's close event can arrive after the next open.
+  if(!twitchRemote.open)cancelPendingShare();
+  twitchRemote.showModal();
+}
+twitchRemote.onclose=()=>{
+  if(twitchRemote.open)return;
+  tvEl('twitchSkip').hidden=true;
+  cancelPendingShare();
 };
 tvEl('twitchSkip').onclick=()=>{twitchRemote.close();launchVR()};
 twitchStart.onclick=()=>{

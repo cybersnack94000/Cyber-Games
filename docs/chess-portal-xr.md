@@ -38,3 +38,7 @@ On 468d36e a delayed browser support check erased the launch failure after both 
 ## Twitch picker dismissal
 
 On 20d86d0, a simulated tab stream arriving after closing the controls remained active. Invalidate pending requests on close and stop late tracks before attaching the preview. Existing active previews are preserved. The new Chromium regression failed before the fix and passed via button and dialog closure using canvas streams. Two TV source and camera cycles, board camera pause/resume, simulated XR and seven Node suites passed. Next verify with a real browser tab and headset. External playback was isolated.
+
+## Rapid Twitch control reopening
+
+On eee02d7 reopening before the queued close event allowed an old picker result to attach. Both entry points now invalidate pending shares on reopen. The Chromium test failed before the fix and passed afterward with synthetic canvas streams, including fresh playback, reopening during playback and explicit stop. Both camera cycles, simulated XR and seven Node suites passed. Next verify the browser picker and playback on hardware. No live sharing or external media used.
