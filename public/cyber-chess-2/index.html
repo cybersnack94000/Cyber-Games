@@ -2619,6 +2619,11 @@ function lookTV(){
   remote.close();
 }
 tvEl('focusTV').onclick=lookTV;
+tvEl('linkTV').oninput=()=>{
+  if(!external.hidden)note.textContent='';
+  external.hidden=true;
+  external.removeAttribute('href');
+};
 tvEl('tune').onsubmit=e=>{
   e.preventDefault();
   const id=videoID(tvEl('linkTV').value.trim());

@@ -62,3 +62,7 @@ Replaced the synthetic ended event with Chromium playback through the end of eac
 ## Local video error recovery
 
 Chromium rejected a malformed WebM appended after the playlist ended. The test checks the error message, standby pixel, closed VR dialog, release of blob URLs and recovery by selecting a valid track. Two simulated XR runs and all eight Node suites passed. No game change needed. Next verify physical headset playback and real tab sharing before release.
+
+## Offline YouTube fallback
+
+Clearing the input left the previous external video link visible. Editing now hides the link and removes its destination. The new offline Chromium test failed before the fix and passed two link cycles without network requests afterward. All eight Node suites, simulated XR and both TV camera cycles passed. Next verify headset and real tab playback before release.
