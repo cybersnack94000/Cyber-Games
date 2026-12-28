@@ -10,3 +10,7 @@ Cloud checks passed on the static site. Run from the repository root with Chromi
 - Run each tests/cyber_*.cjs file with Node for controls, seats and triggers.
 
 Before merging, verify headset gestures and tracking recovery on hardware, check real TV playback and reconcile Render's observed 4fadfa6 with main at 571d96e. Recheck branch differences and rerun tests against current main. No deployment requested by this checkpoint.
+
+## Mobile solo regression
+
+On b7ddbaa the extended portal test passed in touch-emulated Chromium. After a local move, switching to solo with South starting cleared history. Three real timed bot replies returned control to South. One takeback emptied history and disabled undo, then the same pawn could move again and receive three more replies. The Node multiplayer and piece suites also passed (56 setups and 108 cases). Only tests and this note changed. Next verify the pending headset and media checks above.
