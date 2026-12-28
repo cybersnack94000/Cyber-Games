@@ -42,3 +42,7 @@ On 20d86d0, a simulated tab stream arriving after closing the controls remained 
 ## Rapid Twitch control reopening
 
 On eee02d7 reopening before the queued close event allowed an old picker result to attach. Both entry points now invalidate pending shares on reopen. The Chromium test failed before the fix and passed afterward with synthetic canvas streams, including fresh playback, reopening during playback and explicit stop. Both camera cycles, simulated XR and seven Node suites passed. Next verify the browser picker and playback on hardware. No live sharing or external media used.
+
+## Local TV shutdown
+
+Clearing local playback now replaces the last video frame in the VR texture with standby. The Chromium test generates a silent red WebM and waits for a presented frame before checking shutdown. It reproduced the stale frame without the reset and passed three times with it. Seven Node suites and the TV camera tests passed. Next verify TV shutdown on a headset and real tab playback before release.

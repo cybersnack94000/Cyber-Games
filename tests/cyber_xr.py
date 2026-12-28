@@ -11,6 +11,10 @@ html = html.replace(marker, marker + """
   if (buffer === tvMesh || buffer === twitchMesh) window.tvDraws++;
 """)
 
+upload = "gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);"
+assert html.count(upload) == 1
+html = html.replace(upload, upload + "window.tvRed=ctx.getImageData(640,360,1,1).data[0];")
+
 mock = """
 window.tvDraws = 0;
 WebGLRenderingContext.prototype.makeXRCompatible = async () => {};
@@ -85,11 +89,50 @@ exercise = """async () => {
       getPose:()=>({transform:{matrix:new Float32Array(
         [1,0,0,0,0,0,-1,0,0,1,0,0,x,1.3,z,1])}})
     };
+    if(!hidden){
+      // Record a silent solid-red fixture entirely in memory.
+      const canvas=document.createElement('canvas');
+      canvas.width=160; canvas.height=90;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='red';
+      ctx.fillRect(0,0,160,90);
+      const stream=canvas.captureStream(15), chunks=[];
+      const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+      recorder.ondataavailable=e=>chunks.push(e.data);
+      const done=new Promise(resolve=>recorder.onstop=resolve);
+      recorder.start();
+      for(let i=0;i<4;i++){
+        ctx.fillRect(0,0,160,90);
+        await new Promise(resolve=>setTimeout(resolve,90));
+      }
+      recorder.stop();
+      await done;
+      stream.getTracks().forEach(t=>t.stop());
+      const files=new DataTransfer();
+      files.items.add(new File(chunks,'red.webm',{type:'video/webm'}));
+      el('fileTV').files=files.files;
+      el('fileTV').onchange();
+      const player=el('screen').querySelector('video');
+      player.loop=true;
+      await new Promise((resolve,reject)=>{
+        player.requestVideoFrameCallback(()=>{player.pause();resolve()});
+        player.addEventListener('error',()=>reject(Error('fixture decode failed')));
+        setTimeout(()=>reject(Error('fixture timeout')),5000);
+      });
+    }
     window.tvDraws=0; window.tableDraws=0;
     active.tick(100,frame);
     check(window.tableDraws===2,"one game table per eye");
     check(document.querySelector("canvas").getContext("webgl").getError()===0,"WebGL error");
     check(window.tvDraws===(hidden?0:4),'two TV draws per eye only when visible');
+    if(!hidden){
+      const red=()=>window.tvRed>230;
+      check(red(),'missing local frame');
+      const player=el('screen').querySelector('video');
+      el('offTV').click();
+      check(!player.hasAttribute('src') && player.paused,'video still active');
+      check(!red(),'VR retained the last local frame after TV off');
+    }
     // Observe the actual reference-space offset without rendering extra eyes.
     const key=(type,key,code)=>document.querySelector('canvas').dispatchEvent(
       new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));

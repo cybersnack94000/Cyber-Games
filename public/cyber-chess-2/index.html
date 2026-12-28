@@ -2662,7 +2662,10 @@ function clearLocal(){
     localPlayer.load();
     URL.revokeObjectURL(localURL);
   }
+  const hadVideo=!!localURL;
   localURL='';localPlayer=null;playlist=[];current=-1;
+  // XR stops uploading frames once localURL is empty. Replace the last frame now.
+  if(hadVideo)uploadTV();
   trackTV.replaceChildren();queueTV.hidden=true;
   chooseTV.textContent='Choose video from PC';
   localName.textContent=emptyMessage;
