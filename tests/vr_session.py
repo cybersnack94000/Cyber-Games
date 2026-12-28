@@ -10,6 +10,7 @@ window.XRWebGLLayer=class {
   getViewport(eye){return {x:eye.x,y:0,width:120,height:120}}
 };
 class Session extends EventTarget {
+  visibilityState="visible";
   inputSources=[{targetRaySpace:{}}];
   updateRenderState(state){this.renderState=state}
   async requestReferenceSpace(){
@@ -55,7 +56,40 @@ exercise = """async () => {
   const board=()=>Array.from(document.querySelectorAll('#board .cell'),c=>c.getAttribute('aria-label')).join('|');
   const initial=board();
   draw();
-  for(const [x,y,u,v,next] of [[8,14,8,13,'West'],[1,8,2,8,'North'],[8,1,8,2,'East'],[14,5,13,5,'South']]){
+  const visibility=state=>{
+    active.visibilityState=state;
+    active.dispatchEvent(new Event('visibilitychange'));
+  };
+  for(const interrupt of [
+    ()=>active.tick(time+=16,{...frame,getPose:()=>null}),
+    ()=>active.tick(time+=16,{...frame,getViewerPose:()=>null}),
+    ()=>{visibility('visible-blurred');visibility('visible')},
+    ()=>active.dispatchEvent(Object.assign(new Event('inputsourceschange'),{removed:active.inputSources}))
+  ]){
+    fire('selectstart',8,14);
+    interrupt();
+    draw();
+    fire('select',8,13);
+    check(board()===initial,'interrupted drag moved a pawn');
+  }
+  visibility('visible-blurred');
+  fire('selectstart',14,1);fire('select',14,1);
+  visibility('visible');
+  check(enter.disabled,'overlay triggered exit');
+  fire('selectstart',1,14);fire('select',14,1);
+  check(enter.disabled,'release over another control exited VR');
+  fire('selectstart',8,14);fire('select',8,14);
+  await Promise.resolve();
+  draw();
+  fire('selectstart',8,13);
+  active.tick(time+=16,{...frame,getPose:()=>null});
+  fire('select',8,13);
+  check(board()===initial,'interrupted tap committed a move');
+  fire('selectstart',8,13);fire('select',8,13);
+  await Promise.resolve();
+  draw();
+  check(el('turnText').textContent.includes('West'),'fresh destination tap');
+  for(const [x,y,u,v,next] of [[1,8,2,8,'North'],[8,1,8,2,'East'],[14,5,13,5,'South']]){
     fire('selectstart',x,y);fire('select',u,v);
     await Promise.resolve();
     draw();
@@ -64,7 +98,7 @@ exercise = """async () => {
   check(board()!==initial,'no moves');
   fire('selectstart',1,14);fire('select',1,14);
   check(board()===initial,'round undo');
-  fire('selectstart',14,1);fire('select',14,1);
+  fire('selectstart',13,1);fire('select',14,1);
   check(!enter.disabled,'exit');
   const late=active.tick;
   active.tick=null;
@@ -89,4 +123,4 @@ with sync_playwright() as driver:
     page.evaluate(exercise)
     assert not errors, errors
     browser.close()
-    print("VR interruption, retry, four drops, undo and exit passed")
+    print("VR interruption, retry, tracking recovery, tap and three drops, undo and exit passed")

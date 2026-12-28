@@ -11,3 +11,9 @@ Physical headset controls remain unverified. Next test VR launch, controller mov
 Exiting during reference space setup left Enter VR disabled. Register the exit handler immediately and ignore late setup, input and frame callbacks after exit. Original HTML remains at ad7aa45.
 
 With Chromium on PATH, python tests/vr_session.py reproduced the startup failure and passed twice after the fix. Synthetic poses exercised retry, four legal controller pawn drops, full-round undo, exit and a delayed frame using real WebGL. All six tests/vr_chess.py gameplay cases passed. Next repeat on hardware before merging. Render still lists 4fadfa6.
+
+## Interrupted controller gestures
+
+Reproduced a pawn move after tracking returned. Clear pending presses on missing viewer or controller poses, controller removal and visibility changes. Require a matching press before accepting a release, including on table controls.
+
+Two Chromium runs of tests/vr_session.py passed with simulated interruptions, tap recovery, three drags, undo and exit. All six desktop and simulated phone cases in tests/vr_chess.py passed. Static HTML requires no build. Next verify tracking interruptions and overlay dismissal with physical controllers. Render still lists 4fadfa6.

@@ -1155,9 +1155,14 @@ async function enterVR() {
     if(ended)return;
     let table;
     dirty = true;
-    const held = new WeakMap();
+    // A release after tracking loss must not become a fresh board or menu tap.
+    const held = new Map();
+    session.addEventListener('visibilitychange',()=>held.clear());
+    session.addEventListener('inputsourceschange',event=>{
+      for(const input of event.removed)held.delete(input);
+    });
     function aim(event) {
-      if(ended)return;
+      if(ended || session.visibilityState!=='visible')return;
       const pose = event.frame.getPose(event.inputSource.targetRaySpace,reference);
       if (!pose || !table) return;
       const ray = pointing(pose.transform.matrix,table);
@@ -1168,15 +1173,16 @@ async function enterVR() {
     session.addEventListener('selectstart',event=>{
       held.delete(event.inputSource);
       const start=aim(event);
-      if (start && cells.get(start.index)?.dataset.movable) held.set(event.inputSource,start.index);
+      if (start) held.set(event.inputSource,start.index);
     });
     session.addEventListener('select', event=>{
       const start = held.get(event.inputSource);
       held.delete(event.inputSource);
+      if(start===undefined)return;
       const destination = aim(event);
       if (!destination) return;
       const {x,y,index} = destination;
-      if (start !== undefined && start !== index) {
+      if (start !== index && cells.has(start)) {
         const origin = cells.get(start);
         const drop = cells.get(index);
         if (!origin?.dataset.movable || !drop) return;
@@ -1187,8 +1193,11 @@ async function enterVR() {
         legal?.click();
         return;
       }
+      if (!cells.has(start) && cells.has(index)) return;
       const control = controls.find(item=>visible(item)&&x>=item.x&&x<item.x+item.w&&y>=item.y&&y<item.y+1);
       if (control) {
+        if (Math.floor(start/tiles)!==control.y ||
+            start%tiles<control.x || start%tiles>=control.x+control.w) return;
         if (enabled(control)) {
           if (control.run) control.run(session);
           else byId(control.id).click();
@@ -1201,7 +1210,7 @@ async function enterVR() {
       if(ended)return;
       session.requestAnimationFrame(frame);
       const pose = xrFrame.getViewerPose(reference);
-      if (!pose) return;
+      if (!pose) {held.clear();return;}
       if (!table) {
         const origin = pose.transform.position;
         table = {x:origin.x,y:origin.y-.52,z:origin.z-.94,half:.49};
@@ -1216,6 +1225,7 @@ async function enterVR() {
       for (const input of session.inputSources) {
         const rayPose = xrFrame.getPose(input.targetRaySpace,reference);
         if (rayPose) rays.push(pointing(rayPose.transform.matrix,table));
+        else held.delete(input);
       }
       scene.render(xrFrame,pose,table,rays);
     }
