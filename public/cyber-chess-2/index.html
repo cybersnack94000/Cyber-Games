@@ -2791,7 +2791,14 @@ const twitchCanvas=document.createElement('canvas');
 twitchCanvas.width=1280;twitchCanvas.height=720;
 const twitchCtx=twitchCanvas.getContext('2d');
 let twitchGeneration=0,lastTwitchTime=-1;
-twitchRemote.onclose=()=>{tvEl('twitchSkip').hidden=true};
+twitchRemote.onclose=()=>{
+  tvEl('twitchSkip').hidden=true;
+  if(!twitchRemote.open && twitchMirror.disabled && !twitchFeed.srcObject){
+    ++twitchGeneration;
+    twitchMirror.disabled=false;
+    twitchNote.textContent='';
+  }
+};
 tvEl('twitchSkip').onclick=()=>{twitchRemote.close();launchVR()};
 twitchStart.onclick=()=>{
   if(!twitchFeed.srcObject||twitchFeed.readyState<2||!twitchFeed.videoWidth){
@@ -2844,9 +2851,9 @@ twitchMirror.onclick=async()=>{
   try{
     const stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:30},width:{ideal:1280},height:{ideal:720}},audio:false,selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude'});
     const track=stream.getVideoTracks()[0];
-    if(attempt!==twitchGeneration||track?.getSettings().displaySurface!=='browser'){
+    if(attempt!==twitchGeneration||!twitchRemote.open||track?.getSettings().displaySurface!=='browser'){
       stream.getTracks().forEach(t=>t.stop());
-      if(attempt===twitchGeneration)twitchNote.textContent='Select a browser tab, not a window or screen.';
+      if(attempt===twitchGeneration)twitchNote.textContent=twitchRemote.open?'Select a browser tab, not a window or screen.':'';
       return;
     }
     track.onended=()=>{if(attempt===twitchGeneration){stopTwitch();twitchNote.textContent='Tab sharing ended. Share the Twitch tab again.'}};

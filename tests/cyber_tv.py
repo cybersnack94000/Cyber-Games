@@ -23,6 +23,32 @@ with sync_playwright() as driver:
     pose = page.evaluate("pose()")
     assert not pose[-1]
     toggle = page.locator("#toggleTVs")
+    # Simulate a delayed picker without accessing a device or requesting permission.
+    page.evaluate("""async () => {
+      const el = id => document.getElementById(id);
+      const devices = navigator.mediaDevices;
+      const original = devices.getDisplayMedia;
+      try {
+        for (const dismiss of ['button', 'dialog']) {
+          let resolve;
+          devices.getDisplayMedia = () => new Promise(done => resolve = done);
+          el('twitchMenu').click();
+          const pending = el('twitchMirror').onclick();
+          if (dismiss === 'button') el('twitchClose').click();
+          else el('twitchRemote').close();
+          const canvas = document.createElement('canvas');
+          const stream = canvas.captureStream();
+          const track = stream.getVideoTracks()[0];
+          track.getSettings = () => ({displaySurface:'browser'});
+          canvas.getContext('2d').fillRect(0,0,20,20);
+          resolve(stream);
+          await pending;
+          if (track.readyState !== "ended" || el('twitchPreview').srcObject || el('twitchMirror').disabled)
+            throw Error('Dismissed picker did not release its late stream');
+        }
+      } finally { devices.getDisplayMedia = original; }
+    }""")
+    assert page.evaluate("pose()")==pose
     for n in range(2):
         page.click("#tvMenu")
         page.fill("#linkTV",f"https://youtu.be/testvideo0{n}")

@@ -34,3 +34,7 @@ A simulated late visibility event from a closed session canceled a pawn drag in 
 ## VR launch failure and retry
 
 On 468d36e a delayed browser support check erased the launch failure after both reference spaces failed. Ignore stale support results and clear the message on retry. The new simulated failure in tests/cyber_xr.py failed before the fix and passed twice afterward with successful reentry. Seven Node suites passed. Next verify retry on physical hardware and complete the live TV and Render checks above.
+
+## Twitch picker dismissal
+
+On 20d86d0, a simulated tab stream arriving after closing the controls remained active. Invalidate pending requests on close and stop late tracks before attaching the preview. Existing active previews are preserved. The new Chromium regression failed before the fix and passed via button and dialog closure using canvas streams. Two TV source and camera cycles, board camera pause/resume, simulated XR and seven Node suites passed. Next verify with a real browser tab and headset. External playback was isolated.
