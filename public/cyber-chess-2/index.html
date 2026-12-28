@@ -2387,9 +2387,14 @@ function drawExit(hover){
   }
   gl.uniform1f(material,0);
 }
+let supportRevision=0;
 async function checkSupport() {
-  try { vr.disabled=!(await navigator.xr?.isSessionSupported('immersive-vr')); }
-  catch { vr.disabled=true; }
+  const revision=++supportRevision;
+  let supported=false;
+  try { supported=await navigator.xr?.isSessionSupported('immersive-vr'); }
+  catch { supported=false; }
+  if(revision!==supportRevision)return;
+  vr.disabled=!supported;
   status.textContent=vr.disabled?'VR unavailable in this browser. Check headset connection and WebXR support.':'';
 }
 checkSupport();
@@ -2402,6 +2407,8 @@ vr.onclick=()=>{
   return launchVR();
 };
 async function launchVR(){
+  ++supportRevision;
+  status.textContent='';
   vr.disabled=true;
   let active,ended=false;
   try {
@@ -2574,6 +2581,8 @@ async function launchVR(){
   } catch (error) {
     if(ended)return;
     if(active) await active.end().catch(()=>{});
+    // Ignore a delayed support probe started by session cleanup.
+    ++supportRevision;
     session=null;exitButton.hidden=true;vr.hidden=false;closing=false;
     vr.disabled=false;
     status.textContent='VR launch failed · '+error.name+' '+error.message;

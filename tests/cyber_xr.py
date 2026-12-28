@@ -30,14 +30,19 @@ class Session extends EventTarget {
   inputSources = [];
   updateRenderState() {}
   requestAnimationFrame(fn) {this.tick = fn;}
-  async requestReferenceSpace() {
+  async requestReferenceSpace(type) {
+    if (window.failSpace) {
+      window.attempts.push(type);
+      throw new Error('reference space unavailable');
+    }
     if (window.interrupt) await this.end();
     return {getOffsetReferenceSpace:offset=>offset};
   }
   async end() {this.dispatchEvent(new Event('end'));}
 }
 Object.defineProperty(navigator,'xr',{value:{
-  isSessionSupported:async()=>true,
+  isSessionSupported:()=>window.failSpace
+    ? new Promise(resolve=>window.finishProbe=resolve) : Promise.resolve(true),
   requestSession:async()=>window.active=new Session()
 }});
 """
@@ -53,6 +58,16 @@ exercise = """async () => {
   check(!active.tick && el('exit-vr').hidden && !el('vr').hidden && !el('vr').disabled,
         'interrupted launch must restore desktop controls');
   window.interrupt=false;
+  // Ending a failed launch may initiate a slow capability check.
+  window.attempts=[];
+  window.failSpace=true;
+  await el('vr').onclick();
+  window.failSpace=false;
+  check(attempts.join(',')==='local-floor,local','missing local fallback');
+  if(window.finishProbe)window.finishProbe(true);
+  await Promise.resolve();
+  check(!active.tick && !el('vr').disabled && el('exit-vr').hidden,'retry unavailable');
+  check(el('status').textContent.includes('VR launch failed'),'lost launch failure message');
   const pose = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,1.22,0,1]);
   const views=[0,120].map(x=>({x,projectionMatrix:pose,transform:{inverse:{matrix:pose}}}));
   let previous;
@@ -60,6 +75,7 @@ exercise = """async () => {
     el('toggleTVs').click();
     await el('vr').onclick();
     check(active.tick && !el('exit-vr').hidden,'launch');
+    check(!el('status').textContent,'stale launch error after retry');
     const input={targetRayMode:'tracked-pointer',targetRaySpace:{},
       handedness:hidden?'left':'right',gamepad:{buttons:[],axes:[0,0]}};
     active.inputSources=[input];

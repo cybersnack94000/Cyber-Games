@@ -30,3 +30,7 @@ On 4bcc579, a destination tap could commit after window blur even when the XR se
 ## Reconnecting after VR exit
 
 A simulated late visibility event from a closed session canceled a pawn drag in the next session on 79b51a7. Session end now removes all four XR input listeners. The Chromium regression failed before the fix and passed twice afterward, including a late undo attempt. All seven Node suites passed. Next test exit and reentry on a headset while dragging, then verify live TV playback and Render synchronization before release.
+
+## VR launch failure and retry
+
+On 468d36e a delayed browser support check erased the launch failure after both reference spaces failed. Ignore stale support results and clear the message on retry. The new simulated failure in tests/cyber_xr.py failed before the fix and passed twice afterward with successful reentry. Seven Node suites passed. Next verify retry on physical hardware and complete the live TV and Render checks above.
