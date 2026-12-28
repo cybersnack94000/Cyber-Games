@@ -55,3 +55,32 @@ for (const hand of ['left','right']) {
   }
 }
 console.log('Movement, posture, controller stand and jump passed');
+
+// A focus change can happen after mousemove but before the next XR frame.
+for (const event of ['blur', 'visibilitychange']) {
+  const handlers = {};
+  const target = {addEventListener(name, fn) { handlers[name] = fn; }};
+  const inputs = {
+    window: target, document: {...target, hidden:false}, session:{visibilityState:'visible'},
+    remote:{open:false}, twitchRemote:{open:false}, keys:new Set(), spaceJump:false,
+    pointer:null, cancelPickup() { inputs.cancelled = true; }
+  };
+  const mouse = vm.runInNewContext(html.slice(html.indexOf("window.addEventListener('keydown'"),
+    html.indexOf('let pointer;', html.indexOf('const vrMouse='))) + '\nvrMouse', inputs);
+  const press = key => handlers.keydown({key, target:{}, preventDefault() {}});
+  press('w');
+  press(' ');
+  handlers.mousemove({movementX:12, movementY:-8});
+  assert(inputs.keys.has('w') && inputs.spaceJump);
+  assert.deepEqual([mouse.x, mouse.y], [12, -8]);
+  if (event === 'visibilitychange') inputs.document.hidden = true;
+  handlers[event]();
+  assert(inputs.cancelled && !inputs.spaceJump && !inputs.keys.size);
+  assert.deepEqual([mouse.x, mouse.y], [0, 0], event);
+  inputs.document.hidden = false;
+  press('d');
+  handlers.mousemove({movementX:3, movementY:1});
+  assert(inputs.keys.has('d'));
+  assert.deepEqual([mouse.x, mouse.y], [3, 1]);
+}
+console.log('Focus loss clears queued XR mouse, jump and movement input');

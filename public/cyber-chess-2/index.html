@@ -1949,12 +1949,17 @@ window.addEventListener('keydown',e=>{
   keys.add(key);
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()==='shift'?(e.code==='ShiftRight'?'ShiftRight':'ShiftLeft'):e.key.toLowerCase()));
-window.addEventListener('blur',()=>{
+const vrMouse={x:0,y:0};
+function clearPendingInput(){
   keys.clear();spaceJump=false;
+  vrMouse.x=vrMouse.y=0;
   pointer=null;
   cancelPickup();
+}
+window.addEventListener('blur',clearPendingInput);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)clearPendingInput();
 });
-const vrMouse={x:0,y:0};
 window.addEventListener('mousemove',e=>{
   if(session?.visibilityState==='visible'&&!remote.open&&!twitchRemote.open){
     vrMouse.x+=e.movementX||0;vrMouse.y+=e.movementY||0;

@@ -18,3 +18,7 @@ On b7ddbaa the extended portal test passed in touch-emulated Chromium. After a l
 ## Offline mixed-player regression
 
 From 3cb3753, python tests/chess.py passed six new games in one offline Chromium session loaded from disk. Both mixed modes passed clockwise and counterclockwise, alongside local and solo. The test checks move history by seat, the next human turn and full takeback with undo disabled. Node tests/chess.cjs, tests/cyber_multiplayer.cjs and tests/cyber_pieces.cjs passed. No game files changed. Headset and live TV checks remain pending before release.
+
+## Focus loss during VR play
+
+Reproduced queued mouse movement surviving window blur before the next XR frame on 4c494bd. Window blur and document hiding now discard pending look, movement, jump and pickup input. The new cyber_controls.cjs test failed before the fix and passed afterward, including fresh input after return. All seven chess Node suites and python tests/cyber_xr.py passed in the cloud. Next check switching windows between mouse movement and headset rendering on hardware. Live TV and Render checks above remain pending.
