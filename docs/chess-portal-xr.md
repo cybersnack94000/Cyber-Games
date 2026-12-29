@@ -110,3 +110,7 @@ Escape now clears the active pointer with the pickup even when keyboard focus mo
 ## Offline keyboard handoff
 
 Selecting a piece with a pointer in Board View now moves the keyboard cursor to that piece. Before the fix, clicking a South pawn away from the king and pressing ArrowUp then Enter produced no move. Chromium offline now passes with Enter and Space on different files, undo, and six local and solo turn sequences. All Node suites and simulated XR passed. Next verify native sharing and headset behavior before release. Preserve main's independent archive work.
+
+## Keyboard navigation after a drag
+
+Board View now follows an accepted mouse or touch drop to its landing square. Rejected drops preserve keyboard focus. Before the fix, Node detected missing focus and offline Chromium reported an empty square after moving a pawn. Both regressions now pass, including arrow navigation back to the origin and destination. All Node suites, six offline turn sequences and simulated XR passed. Next verify headset behavior and native tab sharing before release. Preserve main's separate archive changes.

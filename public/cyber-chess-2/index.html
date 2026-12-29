@@ -310,7 +310,12 @@ function createGame(onChange,scheduleBots=true){
   },
   playBots(){while(!remote&&!over()&&bots.has(turn)&&bot()){}},
   lift(p){if(grabbable(p.x,p.y)===p){selected=p;render()}},
-  drop(p,pt){if(selected!==p)return;if(pt&&human()&&legal(p,...pt))play(p,...pt);else this.clearSelection()},
+  drop(p,pt){
+    if(selected!==p)return false;
+    if(!pt||!human()||!legal(p,...pt)){this.clearSelection();return false;}
+    play(p,...pt);
+    return true;
+  },
   clearSelection(){selected=null;render()},
   takeBack(){if(this.undoReady){restore(undo.pop());render()}},
   get undoReady(){return !remote&&undo.length>0},
@@ -1867,7 +1872,8 @@ function endPickup(hit){
   if(!held) return;
   const {piece}=held;
   held=null;
-  game.drop(piece,boardPoint(hit));
+  const point=boardPoint(hit);
+  return game.drop(piece,point) ? point : null;
 }
 function cancelPickup(){
   if(held) endPickup(null);
@@ -2026,8 +2032,10 @@ roomInput.addEventListener('pointerup',e=>{
   pointer=null;
   const hit=mouseIntersection(e);
   if(held?.source===e.pointerId){
-    if(moved) endPickup(hit);
-    else {
+    if(moved){
+      const landing=endPickup(hit);
+      if(landing && overhead) focusPoint(...landing);
+    }else {
       const {piece}=held;
       held=null;
       if(piece===selected) game.clearSelection();

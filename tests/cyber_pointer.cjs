@@ -9,6 +9,7 @@ function section(start, end) {
 }
 
 const handlers = {};
+let focused;
 const events = {
   addEventListener(name, fn) {handlers[name]=fn;},
   setPointerCapture() {}
@@ -22,7 +23,7 @@ const {game, world, view} = vm.runInNewContext(
   section("roomInput.addEventListener('pointerdown'", "roomInput.addEventListener('contextmenu'") +
   'let yaw=0,pitch=0; const view={room(){overhead=false},board(){overhead=true},angles(){return [yaw,pitch]}}; ({game, world, view})', {
     window:events, roomInput:events, clearTimeout, setTimeout,
-    mouseIntersection:e=>e.hit, updatePieces(){}, focusPoint(){}
+    mouseIntersection:e=>e.hit, updatePieces(){}, focusPoint(x,y){ focused=[x,y]; }
   });
 
 for (const pointerType of ['mouse','touch']) {
@@ -53,12 +54,18 @@ for (const pointerType of ['mouse','touch']) {
   assert.deepEqual(view.angles(),angles,'cancelled drag rotated the camera');
   send('pointerup',13);
   view.board();
+  focused=null;
+  send('pointerdown');
+  send('pointerup',10);
+  assert.equal(focused,null,'illegal drop changed keyboard focus');
+  assert.equal(game.history.length,0);
   // A fast drag can arrive without an intermediate move event.
   send('pointerdown');
   send('pointerup',13,2);
   assert.equal(game.history.length,0);
   send('pointerup',13);
   assert.equal(game.describe(8,13),'South Pawn');
+  assert.deepEqual(focused,[8,13],'drag left the keyboard cursor behind');
   game.takeBack();
   send('pointerdown');
   send('pointerup');

@@ -31,6 +31,20 @@ with sync_playwright() as driver:
         expect(history).to_have_count(0)
         page.click("#menu-toggle")
     print("Offline pointer-to-keyboard moves and undo passed", flush=True)
+    # A successful drag must leave the keyboard cursor on the landing square.
+    pawn_x = 500 + cell * .5
+    page.mouse.move(pawn_x, 400 + cell * 6.5)
+    page.mouse.down()
+    page.mouse.move(pawn_x, 400 + cell * 5.5)
+    page.mouse.up()
+    expect(history).to_have_count(1)
+    status = page.locator("#game-status")
+    expect(status).to_contain_text("· South Pawn")
+    page.keyboard.press("ArrowDown")
+    expect(status).to_contain_text("· Empty square")
+    page.keyboard.press("ArrowUp")
+    expect(status).to_contain_text("· South Pawn")
+    print("Offline drag and keyboard navigation passed", flush=True)
     # South opens. In three-human mode only West is automated.
     for mode, direction, movers, next_player in [
         ("local", "1", ["South"], "West"),
