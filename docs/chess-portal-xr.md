@@ -78,3 +78,7 @@ Delaying the presentation callback 550 ms reproduced the missing red frame with 
 ## Shared TV shutdown in VR
 
 A synthetic green canvas stream and red local WebM reached separate texture uploads. Simulating external capture termination detached the preview and restored standby without disturbing local playback. Removing the standby upload in a temporary copy failed the new check. Two simulated XR runs and eight Node suites passed on the unchanged game. Next verify native tab capture and headset playback on supported hardware.
+
+## Offline carpet synchronization
+
+The piece suite records table and carpet draw calls for the starting position, pickup, drop, capture, promotion and undo across four seats. All 108 cases passed twice in cloud V8 with module adapters and simulated WebGL. Reversing the carpet Z axis or omitting the carpet pieces failed as expected. No game or separate VR Room changes. Next run node tests/cyber_pieces.cjs when the terminal returns and verify rendering on hardware. Main has five newer ChinaTown commits to preserve.
