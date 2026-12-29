@@ -114,3 +114,7 @@ Selecting a piece with a pointer in Board View now moves the keyboard cursor to 
 ## Keyboard navigation after a drag
 
 Board View now follows an accepted mouse or touch drop to its landing square. Rejected drops preserve keyboard focus. Before the fix, Node detected missing focus and offline Chromium reported an empty square after moving a pawn. Both regressions now pass, including arrow navigation back to the origin and destination. All Node suites, six offline turn sequences and simulated XR passed. Next verify headset behavior and native tab sharing before release. Preserve main's separate archive changes.
+
+## Keyboard access to help and TV links
+
+The game now leaves dialog, link and summary keystrokes to the browser while preserving Escape cancellation during a drag. Offline Chromium failed to open help or activate the fallback link before the fix. Both checks now pass without network access, along with all Node suites and portal gameplay. Simulated XR read a transparent pixel from the decoded fixture before texture upload, then passed twice unchanged. Next investigate frame availability at loadeddata in tests/cyber_xr.py. Native tab sharing and physical headset checks remain open.

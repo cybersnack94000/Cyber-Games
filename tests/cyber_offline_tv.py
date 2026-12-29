@@ -13,6 +13,11 @@ with sync_playwright() as driver:
             if request.url.startswith(("https:", "http:")) else None)
     page.goto(Path("public/cyber-chess-2/index.html").resolve().as_uri())
     page.click("#menu-toggle")
+    help_toggle = page.locator("summary", has_text="How to play")
+    help_toggle.press("Enter")
+    expect(help_toggle.locator("..")).to_have_attribute("open", "")
+    help_toggle.press("Space")
+    expect(help_toggle.locator("..")).not_to_have_attribute("open", "")
     page.click("#tvMenu")
     link = page.locator("#linkTV")
     external = page.locator("#externalTV")
@@ -24,6 +29,16 @@ with sync_playwright() as driver:
         expect(note).to_contain_text("hosted game")
         expect(external).to_be_visible()
         expect(external).to_have_attribute("href", f"https://www.youtube.com/watch?v={video}")
+        # Observe native keyboard activation without opening an external page.
+        external.evaluate("""a => a.addEventListener('click', event => {
+            event.preventDefault();
+            a.dataset.activated = a.href;
+        }, {once:true})""")
+        before = page.locator("#game-status").text_content()
+        external.press("ArrowUp")
+        external.press("Enter")
+        expect(external).to_have_attribute("data-activated", external.get_attribute("href"))
+        expect(page.locator("#game-status")).to_have_text(before)
         link.fill("")
         expect(external).to_be_hidden(timeout=1500)
         assert external.get_attribute("href") is None
