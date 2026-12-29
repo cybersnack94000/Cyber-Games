@@ -47,6 +47,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
 
     # Release two pixels across the boundary into a legal destination.
     pawn_x = 195 + cell * .5
+    # Keyboard focus can move to a menu control while the mouse is down.
+    page.mouse.move(pawn_x, 422 + cell * 6.5)
+    page.mouse.down()
+    expect(page.locator("#turn-badge")).to_contain_text("selected")
+    page.mouse.move(pawn_x, 422 + cell * 5.5)
+    page.focus("#menu-toggle")
+    page.keyboard.press("Escape")
+    page.mouse.up()
+    expect(page.locator("#history li")).to_have_count(0)
+    expect(page.locator("#turn-badge")).not_to_contain_text("selected")
     edge_y = 422 + cell * 5
     page.mouse.click(pawn_x, 422 + cell * 6.5)
     expect(page.locator("#turn-badge")).to_contain_text("selected")

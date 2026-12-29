@@ -1926,11 +1926,13 @@ window.addEventListener('keydown',e=>{
   if(session && ['w','a','s','d'].includes(key) && !e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault();keys.add(key);return;
   }
-  if(e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button, select, input, video')) return;
-  if(held){
-    if(key==='escape') cancelPickup();
+  if(held && key==='escape'){
+    // End the gesture even when focus moved to a menu control mid-drag.
+    pointer=null;
+    cancelPickup();
     return;
   }
+  if(held || e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button, select, input, video')) return;
   if(overhead && (Object.hasOwn(boardSteps,key) || ['enter',' ','escape'].includes(key))){
     e.preventDefault();
     if(key==='escape'){game.clearSelection();return;}

@@ -13,14 +13,14 @@ const events = {
   addEventListener(name, fn) {handlers[name]=fn;},
   setPointerCapture() {}
 };
-const {game, world} = vm.runInNewContext(
+const {game, world, view} = vm.runInNewContext(
   section('const names =','const canvas =') +
   section('const spacing=.756','const boardColors=') +
   section('function boardPoint(', 'function axes(') +
   'const game=createGame(()=>{}); let held=null, pointer, session=null, overhead=true, boardZoom=1;\n' +
   section("window.addEventListener('keydown',e=>{","window.addEventListener('keyup'") +
   section("roomInput.addEventListener('pointerdown'", "roomInput.addEventListener('contextmenu'") +
-  '({game, world})', {
+  'let yaw=0,pitch=0; const view={room(){overhead=false},board(){overhead=true},angles(){return [yaw,pitch]}}; ({game, world, view})', {
     window:events, roomInput:events, clearTimeout, setTimeout,
     mouseIntersection:e=>e.hit, updatePieces(){}, focusPoint(){}
   });
@@ -44,6 +44,15 @@ for (const pointerType of ['mouse','touch']) {
     assert.equal(game.selected,null);
     assert.equal(game.history.length,0);
   }
+  // Moving the same pointer after Escape must not rotate the room.
+  view.room();
+  send('pointerdown');
+  const angles=view.angles();
+  handlers.keydown({key:'Escape',target:{}});
+  handlers.pointermove({pointerId:1,clientX:125,clientY:420,movementX:25,movementY:0});
+  assert.deepEqual(view.angles(),angles,'cancelled drag rotated the camera');
+  send('pointerup',13);
+  view.board();
   // A fast drag can arrive without an intermediate move event.
   send('pointerdown');
   send('pointerup',13,2);

@@ -102,3 +102,7 @@ Cyber Chess 2 now rejects a browser video track that has already ended when the 
 ## Temporary tab capture interruptions
 
 Cyber Chess 2 clears the shared VR texture when the video track is muted or unavailable. It keeps the stream attached and resets the timestamp so the preview can resume. A simulated mute retained the last frame before the fix. Two Chromium XR runs passed afterward, including recovery and uninterrupted local playback. All Node suites, TV controls and offline fallback passed. Cloud Chromium returned NotSupportedError for the native picker. Next verify interruption and recovery with a native tab share and physical headset before release.
+
+## Escape during a piece drag
+
+Escape now clears the active pointer with the pickup even when keyboard focus moves to a menu button. Before the fix, continued pointer motion rotated the room and releasing after a focus change committed a cancelled move. Both regressions failed first and passed after the fix. All Node suites, Chromium portal gameplay and simulated XR passed. Next verify the outstanding native tab sharing and physical headset cases before release. Preserve main's separate archive work.
