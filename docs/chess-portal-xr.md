@@ -82,3 +82,7 @@ A synthetic green canvas stream and red local WebM reached separate texture uplo
 ## Offline carpet synchronization
 
 The piece suite records table and carpet draw calls for the starting position, pickup, drop, capture, promotion and undo across four seats. All 108 cases passed twice in cloud V8 with module adapters and simulated WebGL. Reversing the carpet Z axis or omitting the carpet pieces failed as expected. No game or separate VR Room changes. Next run node tests/cyber_pieces.cjs when the terminal returns and verify rendering on hardware. Main has five newer ChinaTown commits to preserve.
+
+## Offline stereo WebGL regression
+
+All Node suites passed, including 108 piece cases. Two Chromium runs of python tests/cyber_xr.py passed with synthetic XR poses and TVs hidden and visible. Each eye now checks all 64 table and carpet mesh pairs, scales and offsets after a pawn drop and undo. A temporary 1 cm floor offset correctly failed. These checks inspect draw state, not final pixels. Next verify alignment and native tab sharing on a physical headset before release. Preserve the ChinaTown changes on main.

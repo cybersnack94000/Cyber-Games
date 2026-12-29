@@ -19,6 +19,22 @@ shared_upload = upload.replace("surface", "twitchCanvas")
 assert html.count(shared_upload) == 1
 html = html.replace(shared_upload, shared_upload + "window.sharedPixel=ctx.getImageData(640,360,1,1).data;")
 
+# Sample actual WebGL state only on the frames under test.
+piece_draw = "drawBuffer(entry.buffer,entry.count);"
+assert html.count(piece_draw) == 2
+html = html.replace(piece_draw, piece_draw + """
+    if(window.piecePass){
+      const program=gl.getParameter(gl.CURRENT_PROGRAM);
+      window.piecePass.push({
+        piece, eye:gl.getParameter(gl.VIEWPORT)[0],
+        buffer:gl.getParameter(gl.ARRAY_BUFFER_BINDING),
+        scale:gl.getUniform(program,floorScale),
+        pos:gl.getUniform(program,displacement)
+      });
+    }
+""")
+html = html.replace("carpetReady=true;", "carpetReady=window.carpetLoaded=true;")
+
 mock = """
 window.tvDraws = 0;
 window.revoked = new Set();
@@ -286,6 +302,30 @@ exercise = """async () => {
     check(height>.43,'Space did not jump');
     const fire=name=>active.dispatchEvent(Object.assign(new Event(name),{frame,inputSource:input}));
     let time=140;
+    function verifyMirror(pawnZ){
+      const draws=window.piecePass=[];
+      active.tick(time+=10,frame);
+      window.piecePass=null;
+      const ratio=Math.sqrt(1000/Math.PI)*.3048*42/400/(.756/16);
+      const near=(a,b)=>Math.abs(a-b)<1e-5;
+      for(const view of views){
+        const eye=draws.filter(d=>d.eye===view.x);
+        const table=eye.filter(d=>d.scale.every(s=>s===0));
+        const floor=eye.filter(d=>d.scale.every(s=>near(s,.254/.075)));
+        check(eye.length===128 && table.length===64 && floor.length===64,'XR piece counts');
+        const mirrors=new Map(floor.map(d=>[d.piece,d]));
+        for(const {piece,buffer,pos:[px,lift,pz]} of table){
+          const copy=mirrors.get(piece);
+          check(buffer && copy?.buffer===buffer,'XR carpet mesh mismatch');
+          mirrors.delete(piece);
+          const [cx,cy,cz]=copy.pos;
+          check(near(cx,px*ratio) && near(cz,pz*ratio) &&
+                near(cy,.006+.0127+lift*.254/.075),'XR carpet position mismatch');
+        }
+        check(table.some(({pos})=>near(pos[0],.023625) && near(pos[2],pawnZ)),
+              'XR pawn missing after move or undo');
+      }
+    }
     // A window switch may interrupt a trigger without an XR visibility event.
     fire('selectstart'); fire('selectend');
     z=.259875;
@@ -325,6 +365,7 @@ exercise = """async () => {
     z=.259875;
     fire('selectend');
     check(el('history').children.length===1,'pawn drop');
+    verifyMirror(.259875);
     if(previous){
       x=.32; z=.335;
       previous.dispatchEvent(Object.assign(new Event('selectstart'),{frame,inputSource:previous.inputSources[0]}));
@@ -333,6 +374,7 @@ exercise = """async () => {
     x=.32; z=.335;
     fire('selectstart'); fire('selectend');
     check(el('history').children.length===0,'table undo');
+    verifyMirror(.307125);
     x=.32; z=.305;
     fire('selectstart');
     await Promise.resolve();
@@ -354,6 +396,7 @@ with sync_playwright() as driver:
     page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html)
                if route.request.is_navigation_request() else route.abort())
     page.goto("https://game.test/cyber-chess-2/", timeout=60000)
+    page.wait_for_function("window.carpetLoaded")
     page.evaluate(exercise)
     assert not errors, errors
     browser.close()
