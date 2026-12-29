@@ -45,7 +45,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         expect(page.locator("#turn-badge")).to_contain_text("selected")
         page.touchscreen.tap(195 + cell * .5, 422 + cell * 5.5)
 
-    move_south_pawn()
+    # Release two pixels across the boundary into a legal destination.
+    pawn_x = 195 + cell * .5
+    edge_y = 422 + cell * 5
+    page.mouse.click(pawn_x, 422 + cell * 6.5)
+    expect(page.locator("#turn-badge")).to_contain_text("selected")
+    page.mouse.move(pawn_x, edge_y - 1)
+    page.mouse.down()
+    page.mouse.move(pawn_x, edge_y + 1)
+    page.mouse.up()
+    expect(page.locator("#history li")).to_have_count(0)
+    expect(page.locator("#turn-badge")).to_contain_text("selected")
+    page.touchscreen.tap(pawn_x, 422 + cell * 5.5)
     expect(page.locator("#turn-badge")).to_contain_text("West to move")
     expect(page.locator("#history li")).to_have_count(1)
 

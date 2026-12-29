@@ -86,3 +86,7 @@ The piece suite records table and carpet draw calls for the starting position, p
 ## Offline stereo WebGL regression
 
 All Node suites passed, including 108 piece cases. Two Chromium runs of python tests/cyber_xr.py passed with synthetic XR poses and TVs hidden and visible. Each eye now checks all 64 table and carpet mesh pairs, scales and offsets after a pawn drop and undo. A temporary 1 cm floor offset correctly failed. These checks inspect draw state, not final pixels. Next verify alignment and native tab sharing on a physical headset before release. Preserve the ChinaTown changes on main.
+
+## Cyber Chess 2 destination taps
+
+A two-pixel release across a grid line moved the selected pawn in the old pointer handler. Destination taps now require the same starting and ending cell. Piece drags remain independent. The new Node regression failed before the fix. All Node suites, Chromium portal checks (including the boundary case, touch and solo undo), and offline TV passed after it. Simulated XR missed a local video frame once and passed twice on retry. Next investigate media timing and verify headset rendering and native tab sharing before merging. Preserve main's unrelated ChinaTown work.

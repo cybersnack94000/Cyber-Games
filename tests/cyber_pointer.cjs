@@ -53,6 +53,15 @@ for (const pointerType of ['mouse','touch']) {
   game.takeBack();
   send('pointerdown');
   send('pointerup');
+  // Adjacent squares can be less than the four-pixel drag threshold apart
+  // when a tap starts right beside the grid line.
+  const edge=(world(12)+world(13))/2;
+  for (const [name,offset] of [['pointerdown',-1],['pointerup',1]]) {
+    handlers[name]({pointerId:1,pointerType,button:0,clientX:100,clientY:375+offset,
+                    hit:[world(8),edge+offset*.001]});
+  }
+  assert.equal(game.history.length,0,'a short tap across a grid line committed a move');
+  assert.equal(game.selected,game.grabbable(8,14),'crossing the line cleared selection');
   send('pointerdown',12);
   send('pointerup',13);
   assert.equal(game.history.length,0,'drifting between destinations must cancel the tap');
