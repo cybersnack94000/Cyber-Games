@@ -2840,13 +2840,20 @@ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 function uploadTwitch(){
   const ctx=twitchCtx;
-  if(twitchFeed.srcObject){
+  const track=twitchFeed.srcObject?.getVideoTracks()[0];
+  const available=track && track.readyState==='live' && !track.muted;
+  if(twitchFeed.srcObject && !available){
+    // Clear the last shared frame once and allow the same timestamp on resume.
+    if(lastTwitchTime===-1)return;
+    lastTwitchTime=-1;
+  }
+  if(available){
     if(twitchFeed.readyState<2||!twitchFeed.videoWidth||twitchFeed.currentTime===lastTwitchTime)return;
     lastTwitchTime=twitchFeed.currentTime;
   }
   ctx.fillStyle='#100f12';ctx.fillRect(0,0,1280,720);
   const source=twitchFeed;
-  if((twitchFeed.srcObject)&&source.readyState>=2&&source.videoWidth){
+  if(available){
     const scale=Math.min(1280/source.videoWidth,720/source.videoHeight);
     const w=source.videoWidth*scale,h=source.videoHeight*scale;
     ctx.drawImage(source,(1280-w)/2,(720-h)/2,w,h);

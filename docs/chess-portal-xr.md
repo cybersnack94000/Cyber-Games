@@ -98,3 +98,7 @@ Run python tests/cyber_xr.py with FFmpeg (lavfi and libvpx) on PATH. The test ge
 ## Tab closed during selection
 
 Cyber Chess 2 now rejects a browser video track that has already ended when the picker resolves. It releases the stream before attaching a preview and leaves sharing ready to retry. The Chromium regression in tests/cyber_tv.py failed before the fix and passed afterward. All Node suites, simulated XR and the offline TV fallback passed. Next verify closing a selected tab and retrying with the native picker, then confirm playback on a physical headset. Keep unrelated main changes intact.
+
+## Temporary tab capture interruptions
+
+Cyber Chess 2 clears the shared VR texture when the video track is muted or unavailable. It keeps the stream attached and resets the timestamp so the preview can resume. A simulated mute retained the last frame before the fix. Two Chromium XR runs passed afterward, including recovery and uninterrupted local playback. All Node suites, TV controls and offline fallback passed. Cloud Chromium returned NotSupportedError for the native picker. Next verify interruption and recovery with a native tab share and physical headset before release.

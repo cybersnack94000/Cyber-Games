@@ -197,6 +197,17 @@ exercise = """async clips => {
       check(red(),'missing local frame');
       check(window.sharedPixel[1]>230 && window.sharedPixel[0]<30 &&
             window.sharedPixel[2]<30,'shared TV lost its frame during VR launch');
+      // Simulate a temporary interruption without ending the capture.
+      Object.defineProperty(sharedTrack,'muted',{value:true,configurable:true});
+      active.tick(100.25,frame);
+      check(sharedStandby.every((v,i)=>window.sharedPixel[i]===v),
+            'muted share retained its last frame');
+      check(red() && el('twitchPreview').srcObject.getVideoTracks()[0]===sharedTrack,
+            'temporary mute interrupted playback or detached capture');
+      delete sharedTrack.muted;
+      active.tick(100.5,frame);
+      check(window.sharedPixel[1]>230 && window.sharedPixel[0]<30 &&
+            window.sharedPixel[2]<30,'shared frame did not return after mute');
       // stop() alone does not dispatch the browser's external termination event.
       sharedTrack.stop();
       sharedTrack.dispatchEvent(new Event('ended'));
