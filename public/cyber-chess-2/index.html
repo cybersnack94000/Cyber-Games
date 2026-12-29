@@ -2031,6 +2031,7 @@ roomInput.addEventListener('pointerup',e=>{
       const {piece}=held;
       held=null;
       if(piece===selected) game.clearSelection();
+      else if(overhead) focusPoint(piece.x,piece.y);
       else updatePieces();
     }
     return;

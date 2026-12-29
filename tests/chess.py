@@ -13,6 +13,24 @@ with sync_playwright() as driver:
     page.goto(Path("public/cyber-chess-2/index.html").resolve().as_uri())
     badge = page.locator("#turn-badge")
     history = page.locator("#history li")
+    # Select a pawn away from the king's file and finish with the keyboard.
+    page.click("#menu-toggle")
+    page.select_option("#players", "local")
+    page.select_option("#first", "2")
+    page.click("#new-game")
+    cell = 800 * .756 / 16 / 1.02
+    for offset, confirm in [(-1.5, "Enter"), (2.5, "Space")]:
+        page.mouse.click(500 + cell * offset, 400 + cell * 6.5)
+        expect(badge).to_contain_text("selected")
+        page.keyboard.press("ArrowUp")
+        page.keyboard.press(confirm)
+        expect(history).to_have_count(1)
+        expect(badge).to_have_text("West to move")
+        page.click("#menu-toggle")
+        page.click("#undo")
+        expect(history).to_have_count(0)
+        page.click("#menu-toggle")
+    print("Offline pointer-to-keyboard moves and undo passed", flush=True)
     # South opens. In three-human mode only West is automated.
     for mode, direction, movers, next_player in [
         ("local", "1", ["South"], "West"),
@@ -29,7 +47,6 @@ with sync_playwright() as driver:
         page.click("#new-game")
         expect(badge).to_contain_text("South to move")
         # Board View spans 1.02 m vertically. Select a South pawn.
-        cell = 800 * .756 / 16 / 1.02
         page.mouse.click(500 + cell * .5, 400 + cell * 6.5)
         expect(badge).to_contain_text("selected")
         page.mouse.click(500 + cell * .5, 400 + cell * 5.5)

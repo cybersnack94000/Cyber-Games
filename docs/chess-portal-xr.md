@@ -106,3 +106,7 @@ Cyber Chess 2 clears the shared VR texture when the video track is muted or unav
 ## Escape during a piece drag
 
 Escape now clears the active pointer with the pickup even when keyboard focus moves to a menu button. Before the fix, continued pointer motion rotated the room and releasing after a focus change committed a cancelled move. Both regressions failed first and passed after the fix. All Node suites, Chromium portal gameplay and simulated XR passed. Next verify the outstanding native tab sharing and physical headset cases before release. Preserve main's separate archive work.
+
+## Offline keyboard handoff
+
+Selecting a piece with a pointer in Board View now moves the keyboard cursor to that piece. Before the fix, clicking a South pawn away from the king and pressing ArrowUp then Enter produced no move. Chromium offline now passes with Enter and Space on different files, undo, and six local and solo turn sequences. All Node suites and simulated XR passed. Next verify native sharing and headset behavior before release. Preserve main's independent archive work.
