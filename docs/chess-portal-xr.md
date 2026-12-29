@@ -94,3 +94,7 @@ A two-pixel release across a grid line moved the selected pawn in the old pointe
 ## Diagnose intermittent XR video frames
 
 Run python tests/cyber_xr.py with FFmpeg (lavfi and libvpx) on PATH. The test generates silent four-frame clips in memory and checks decoded colors independently of the uploaded TV texture. Three Chromium runs and all Node suites passed. A wrong source color failed the decode check and suppressing the texture upload failed the local frame check. The previous intermittent failure's cause remains unconfirmed. If it recurs, use the failing stage to isolate it. Physical headset and native sharing verification remain open. No game files changed.
+
+## Tab closed during selection
+
+Cyber Chess 2 now rejects a browser video track that has already ended when the picker resolves. It releases the stream before attaching a preview and leaves sharing ready to retry. The Chromium regression in tests/cyber_tv.py failed before the fix and passed afterward. All Node suites, simulated XR and the offline TV fallback passed. Next verify closing a selected tab and retrying with the native picker, then confirm playback on a physical headset. Keep unrelated main changes intact.

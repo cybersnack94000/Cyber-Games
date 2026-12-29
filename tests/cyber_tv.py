@@ -30,6 +30,18 @@ with sync_playwright() as driver:
       const original = devices.getDisplayMedia;
       try {
         el('twitchMenu').click();
+        // The selected tab can close before the picker promise delivers its track.
+        const dead = document.createElement('canvas').captureStream();
+        const ended = dead.getVideoTracks()[0];
+        ended.getSettings = () => ({displaySurface:'browser'});
+        ended.stop();
+        devices.getDisplayMedia = async () => dead;
+        const attempt = el('twitchMirror').onclick();
+        await Promise.resolve();
+        if (el('twitchPreview').srcObject || !el('twitchPreview').hidden ||
+            el('twitchMirror').disabled || !el('twitchNote').textContent.includes('sharing ended'))
+          throw Error('Already-ended share did not return to retry');
+        await attempt;
         for (const [name,expected] of [
           ['NotSupportedError','Tab sharing unavailable'],
           ['NotAllowedError','Sharing cancelled or blocked'],

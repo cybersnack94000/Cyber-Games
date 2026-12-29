@@ -2879,7 +2879,13 @@ twitchMirror.onclick=async()=>{
       if(attempt===twitchGeneration)twitchNote.textContent=twitchRemote.open?'Select a browser tab, not a window or screen.':'';
       return;
     }
-    track.onended=()=>{if(attempt===twitchGeneration){stopTwitch();twitchNote.textContent='Tab sharing ended. Share the Twitch tab again.'}};
+    const endedMessage='Tab sharing ended. Share the Twitch tab again.';
+    if(track.readyState==='ended'){
+      stream.getTracks().forEach(t=>t.stop());
+      twitchNote.textContent=endedMessage;
+      return;
+    }
+    track.onended=()=>{if(attempt===twitchGeneration){stopTwitch();twitchNote.textContent=endedMessage}};
     disableSeat();twitchFeed.srcObject=stream;twitchFeed.hidden=false;
     twitchMirror.textContent='Stop sharing';twitchMirror.disabled=false;
     twitchNote.textContent='Waiting for video. Check that Twitch is playing in the other tab.';
