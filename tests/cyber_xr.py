@@ -154,9 +154,11 @@ exercise = """async clips => {
     const waitFrame=(player,channel)=>new Promise((resolve,reject)=>{
       const expected=player.src;
       const listeners=new AbortController();
+      let retry;
       const timer=setTimeout(()=>finish('fixture timeout'),5000);
       function finish(error){
         clearTimeout(timer);
+        cancelAnimationFrame(retry);
         listeners.abort();
         if(error)return reject(Error(error));
         resolve();
@@ -165,16 +167,24 @@ exercise = """async clips => {
                               {signal:listeners.signal});
       player.addEventListener('loadeddata',()=>{
         player.pause();
-        if(player.currentSrc!==expected || player.readyState<2 || !player.videoWidth)
-          return finish('unexpected fixture source or missing decoded frame');
-        // Separate a bad decoded fixture from a stale in-game TV texture.
         const probe=document.createElement('canvas').getContext('2d');
-        probe.drawImage(player,0,0,1,1);
-        const pixel=probe.getImageData(0,0,1,1).data;
-        if(pixel[channel]<=230 || pixel[2-channel]>=30)
-          return finish('unexpected decoded fixture pixel '+pixel);
-        finish();
-      },{signal:listeners.signal});
+        function checkFrame(){
+          if(player.currentSrc!==expected || player.readyState<2 || !player.videoWidth)
+            return finish('unexpected fixture source or missing decoded frame');
+          // Chromium can leave the canvas transparent just after loadeddata.
+          // Retry only an empty draw, never an incorrect color or TV texture.
+          probe.drawImage(player,0,0,1,1);
+          const pixel=probe.getImageData(0,0,1,1).data;
+          if(pixel[3]===0){
+            retry=requestAnimationFrame(checkFrame);
+            return;
+          }
+          if(pixel[channel]<=230 || pixel[2-channel]>=30)
+            return finish('unexpected decoded fixture pixel '+pixel);
+          finish();
+        }
+        checkFrame();
+      },{once:true,signal:listeners.signal});
     });
     if(!hidden){
       const files=new DataTransfer();

@@ -118,3 +118,7 @@ Board View now follows an accepted mouse or touch drop to its landing square. Re
 ## Keyboard access to help and TV links
 
 The game now leaves dialog, link and summary keystrokes to the browser while preserving Escape cancellation during a drag. Offline Chromium failed to open help or activate the fallback link before the fix. Both checks now pass without network access, along with all Node suites and portal gameplay. Simulated XR read a transparent pixel from the decoded fixture before texture upload, then passed twice unchanged. Next investigate frame availability at loadeddata in tests/cyber_xr.py. Native tab sharing and physical headset checks remain open.
+
+## XR fixture frame timing
+
+The video probe retries transparent draws within the original five-second limit and checks the source on each attempt. Game code and TV texture assertions are unchanged. All Node suites and two simulated XR runs passed. Temporary fault injection confirmed recovery after an empty first draw, rejection of blue in place of red and timeout on persistent empty draws. Next verify native tab sharing and physical headset controls before release, preserving the separate archive changes on main.
