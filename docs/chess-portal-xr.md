@@ -90,3 +90,7 @@ All Node suites passed, including 108 piece cases. Two Chromium runs of python t
 ## Cyber Chess 2 destination taps
 
 A two-pixel release across a grid line moved the selected pawn in the old pointer handler. Destination taps now require the same starting and ending cell. Piece drags remain independent. The new Node regression failed before the fix. All Node suites, Chromium portal checks (including the boundary case, touch and solo undo), and offline TV passed after it. Simulated XR missed a local video frame once and passed twice on retry. Next investigate media timing and verify headset rendering and native tab sharing before merging. Preserve main's unrelated ChinaTown work.
+
+## Diagnose intermittent XR video frames
+
+Run python tests/cyber_xr.py with FFmpeg (lavfi and libvpx) on PATH. The test generates silent four-frame clips in memory and checks decoded colors independently of the uploaded TV texture. Three Chromium runs and all Node suites passed. A wrong source color failed the decode check and suppressing the texture upload failed the local frame check. The previous intermittent failure's cause remains unconfirmed. If it recurs, use the failing stage to isolate it. Physical headset and native sharing verification remain open. No game files changed.

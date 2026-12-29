@@ -1,5 +1,7 @@
 """Simulate two headset sessions with real Chromium WebGL and synthetic XR poses."""
+from base64 import b64encode
 from pathlib import Path
+from subprocess import check_output
 from shutil import which
 from playwright.sync_api import sync_playwright
 
@@ -73,7 +75,17 @@ Object.defineProperty(navigator,'xr',{value:{
   requestSession:async()=>window.active=new Session()
 }});
 """
-exercise = """async () => {
+# Fixed frame count avoids depending on real-time canvas capture under load.
+def solid_clip(color):
+    data = check_output([
+        "ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi",
+        "-i", f"color=c={color}:s=160x90:r=10", "-frames:v", "4",
+        "-c:v", "libvpx", "-an", "-f", "webm", "pipe:1",
+    ])
+    return b64encode(data).decode("ascii")
+
+
+exercise = """async clips => {
   const el=id=>document.getElementById(id);
   const check=(ok,label)=>{if(!ok)throw Error(label)};
   el('players').value='local';
@@ -139,7 +151,7 @@ exercise = """async () => {
     const onStandby=()=>standbyPixel.every((value,i)=>window.tvPixel[i]===value);
     // Stop at the first decoded frame. A presentation callback can arrive
     // after a short clip ends under load, when the next URL is already active.
-    const waitFrame=player=>new Promise((resolve,reject)=>{
+    const waitFrame=(player,channel)=>new Promise((resolve,reject)=>{
       const expected=player.src;
       const listeners=new AbortController();
       const timer=setTimeout(()=>finish('fixture timeout'),5000);
@@ -155,36 +167,25 @@ exercise = """async () => {
         player.pause();
         if(player.currentSrc!==expected || player.readyState<2 || !player.videoWidth)
           return finish('unexpected fixture source or missing decoded frame');
+        // Separate a bad decoded fixture from a stale in-game TV texture.
+        const probe=document.createElement('canvas').getContext('2d');
+        probe.drawImage(player,0,0,1,1);
+        const pixel=probe.getImageData(0,0,1,1).data;
+        if(pixel[channel]<=230 || pixel[2-channel]>=30)
+          return finish('unexpected decoded fixture pixel '+pixel);
         finish();
       },{signal:listeners.signal});
     });
-    async function clip(color){
-      const canvas=document.createElement('canvas');
-      canvas.width=160; canvas.height=90;
-      const ctx=canvas.getContext('2d');
-      ctx.fillStyle=color;
-      ctx.fillRect(0,0,160,90);
-      const stream=canvas.captureStream(15), chunks=[];
-      const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
-      recorder.ondataavailable=e=>chunks.push(e.data);
-      const done=new Promise(resolve=>recorder.onstop=resolve);
-      recorder.start();
-      for(let i=0;i<4;i++){
-        ctx.fillRect(0,0,160,90);
-        await new Promise(resolve=>setTimeout(resolve,90));
-      }
-      recorder.stop();
-      await done;
-      stream.getTracks().forEach(t=>t.stop());
-      return new File(chunks,color+'.webm',{type:'video/webm'});
-    }
     if(!hidden){
       const files=new DataTransfer();
-      for(const color of ['red','blue'])files.items.add(await clip(color));
+      for(const color of ['red','blue']){
+        const bytes=Uint8Array.from(atob(clips[color]),c=>c.charCodeAt(0));
+        files.items.add(new File([bytes],color+'.webm',{type:'video/webm'}));
+      }
       el('fileTV').files=files.files;
       el('fileTV').onchange();
       const player=el('screen').querySelector('video');
-      await waitFrame(player);
+      await waitFrame(player,0);
     }
     window.tvDraws=0; window.tableDraws=0;
     active.tick(100,frame);
@@ -209,7 +210,7 @@ exercise = """async () => {
       const first=player.src;
       el('trackTV').selectedIndex=1;
       el('replayTV').click();
-      await waitFrame(player);
+      await waitFrame(player,2);
       active.tick(102,frame);
       check(window.tvPixel[2]>230 && window.tvPixel[0]<30,'missing blue frame after switch');
       const second=player.src;
@@ -227,14 +228,14 @@ exercise = """async () => {
       }
       el('repeatTV').checked=true;
       await finishTrack();
-      await waitFrame(player);
+      await waitFrame(player,0);
       active.tick(104,frame);
       check(red() && el('trackTV').selectedIndex===0,'repeat did not restore first frame');
       const last=player.src;
       check(last!==second && window.revoked.has(second),'second URL not released');
       el('repeatTV').checked=false;
       await finishTrack();
-      await waitFrame(player);
+      await waitFrame(player,2);
       active.tick(106,frame);
       check(el('trackTV').selectedIndex===1 && window.tvPixel[2]>230 &&
             window.tvPixel[0]<30,'automatic advance did not show blue');
@@ -265,7 +266,7 @@ exercise = """async () => {
       check(onStandby(),'old frame visible after error');
       el('trackTV').selectedIndex=0;
       el('replayTV').click();
-      await waitFrame(player);
+      await waitFrame(player,0);
       active.tick(108,frame);
       check(red() && !player.error && !el('tvnote').textContent,
             'failed to recover playback after invalid file');
@@ -397,7 +398,7 @@ with sync_playwright() as driver:
                if route.request.is_navigation_request() else route.abort())
     page.goto("https://game.test/cyber-chess-2/", timeout=60000)
     page.wait_for_function("window.carpetLoaded")
-    page.evaluate(exercise)
+    page.evaluate(exercise, {c: solid_clip(c) for c in ("red", "blue")})
     assert not errors, errors
     browser.close()
     print("Simulated XR sessions passed with TVs hidden and visible")
