@@ -81,3 +81,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No changes were made to `main`, no Render deployment was triggered, and paused projects remain paused.
 
 **Exact next step:** Establish a supported same-runtime copy of `public/cyber-chess-2/index.html` from this branch, run `tests/compare_chess_source.py` against the already verified Library ZIP, and inspect the precise diff before deciding whether any game change is justified. Keep the existing game and all links intact until then.
+
+
+## Automation checkpoint · 2026-12-30 (fresh archive and test run)
+
+- Re-read this migration backlog before continuing. Repository metadata confirms the default branch remains `main`; the named migration branch exists. A fresh repository-scoped pull-request search returned no open PRs.
+- Recovered the exact Library item using its recorded file ID and materialized `Cyber Chess VR Offline.zip` read-only (3,852,708 bytes). Ran the branch's recorded archive-verification checks in the cloud container: archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all CRCs, each member size/SHA-256/Git blob identity. All passed.
+- Re-fetched the branch's `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py`. Ran the four documented comparison scenarios in an isolated temporary Python environment based on those fetched sources: identical input, appended suffix, changed byte, and invalid UTF-8. **4/4 passed.**
+- Re-fetched the current branch HTML through GitHub; its blob is `755cf5809f83875b8134a5540f64cba476fa3ba3`. A fresh attempt to transfer the raw GitHub file into the container failed because DNS resolution for `raw.githubusercontent.com` was unavailable. Therefore the real archive-to-current-HTML comparator and the exact +144-byte diff remain unrun; no inference is made about those bytes.
+- Also located the separate Library backup `Cyber-Chess-Index-VR.html` (3,284,670 bytes). It is a distinct backup, not a substitute for the named ZIP's primary member; it was not imported.
+- No game file, existing link, paused project, or `main` content was changed. No deployment was triggered.
+
+**Exact next step:** provide a supported GitHub-to-container file transfer for the exact branch HTML (or another connected materialization path), then run `python tests/compare_chess_source.py \"/path/to/Cyber Chess VR Offline.zip\" public/cyber-chess-2/index.html` and inspect the complete diff before considering a source change. Keep the existing game preserved and all untested changes off `main`.
