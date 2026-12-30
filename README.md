@@ -125,3 +125,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, existing links, Library archive, paused project, or `main` content was changed. No deployment was triggered. This run did not execute the comparator because the current GitHub file-fetch connector still provides content as a response rather than a container-mounted file.
 
 **Exact next step:** use a supported connected cloud file-transfer/materialization path to place the current branch HTML in the same runtime as the verified Library ZIP, then execute the repository comparator and inspect the exact +144-byte diff. Do not replace the current game with the older archive baseline.
+
+
+## Automation checkpoint · 2026-12-30 (fresh cloud verification)
+
+- Re-read the migration backlog before work. GitHub compare reports this branch **34 commits ahead of `main`, zero behind**; the merge base is the current `main` head. A paginated branch search returned the separate Cyber Chess 2 controller, focus, input, media, TV, and XR branches; none was modified or merged.
+- Re-listed the Library ZIP inventory and located `Cyber Chess VR Offline.zip` (3,852,708 bytes; Library file ID `file_00000000bbe492a7add978ac7b383a67`). Materialized it read-only into the cloud container.
+- Ran the branch's exact `tests/verify_chess_archive.py` logic against the materialized ZIP. Archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and all ZIP CRC checks passed.
+- Re-fetched `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py` from this branch and ran the four tests in an isolated cloud directory using those exact source contents: **4/4 passed** (identical, appended suffix, changed byte, invalid UTF-8).
+- Re-fetched the current game via GitHub in base64 form; its blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. A same-runtime raw-file transfer attempt failed with a DNS resolution error for `raw.githubusercontent.com`. Therefore the actual archive-to-current-HTML comparator and exact +144-byte diff remain outstanding; no claim is made about the content of those bytes.
+- A GitHub search for open PRs was not conclusive: the connector returned an open issue (#5), not a pull request. Do not treat that result as PR status. No game file, existing link, paused project, or `main` content was changed; no Render deployment was triggered.
+
+**Exact next step:** establish a supported GitHub-to-container materialization route for `public/cyber-chess-2/index.html`, run the repository comparator against the verified ZIP, and inspect the complete diff before considering any game change. Keep the current game and existing links intact; leave all untested changes off `main`.
