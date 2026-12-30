@@ -46,3 +46,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - The branch source HTML remains 3,387,927 bytes; the archive baseline is 3,387,783 bytes. No game file, existing link, paused project, or `main` content was changed. No deployment was triggered.
 
 **Exact next step:** establish an approved GitHub-to-container transfer for `public/cyber-chess-2/index.html` (or provide a connected file-materialization route), then run the existing comparator against the already materialized ZIP and inspect the precise 144-byte diff. Preserve the current game unless the diff demonstrates a specific authorized migration change. Native headset and live streaming tests remain pending on supported hardware.
+
+
+## Automation checkpoint · 2026-12-30 (connected-tool verification)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and the source-audit handoff before making changes.
+- GitHub repository metadata confirms the default branch is `main`. The non-deploying migration branch compares as **25 commits ahead, zero behind**. No open pull requests were returned by the repository-scoped PR search.
+- The migration-branch game file remains `public/cyber-chess-2/index.html`, 3,387,927 UTF-8 bytes, blob `755cf5809f83875b8134a5540f64cba476fa3ba3`. The audit's archived primary member is recorded as 3,387,783 bytes and blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`; the +144-byte delta remains confirmed by metadata, but the exact diff was not run in this execution.
+- A fresh Library semantic search for the named ZIP did not return `Cyber Chess VR Offline.zip`; therefore its presence and bytes were **not independently reverified in this run**. The historical audit's prior archive verification remains a recorded earlier result, not a new verification here. Do not infer the 144-byte diff.
+- Render service `srv-dcme9oe8bjmc7380tbag` is the existing static site, configured for `main` with auto-deploy enabled. Its latest returned Live deployment is commit `4fadfa625d8a4055669b4cee7db9657740b39d53` (deployment `dep-dcobkelckfvc7386sg80`, finished 2026-12-27 07:12:01 UTC). The connected Render error-log query for 2026-12-29 00:00 UTC through 2026-12-30 10:30 UTC returned no error entries. No deployment was triggered.
+- No game files, links, paused projects, main-branch content, service settings, or credentials were changed.
+
+**Exact next step:** Reacquire the exact Library ZIP through a current Files result and materialize it read-only; then establish a same-runtime copy of the migration-branch HTML, run the existing comparator and four regression tests, and inspect the exact diff. Preserve the current game unless that diff demonstrates a specific authorized change. Native headset and streaming checks remain hardware-dependent and unverified.
