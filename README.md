@@ -172,3 +172,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, existing link, paused project, `main`, Render configuration, or credential was changed. No deployment was triggered.
 
 **Exact next step:** reacquire the exact ZIP through a current Library listing and materialize it read-only; then establish a supported same-runtime transfer of the branch HTML, run the actual archive-to-candidate comparator, and inspect the exact 144-byte diff before considering any game change. Keep the current game and links intact until that evidence exists.
+
+
+## Automation checkpoint · 2026-12-30 (scheduled connected-tool run 11)
+
+- Re-read the migration backlog and source audit. GitHub comparison reports this branch **40 commits ahead of main, zero behind**; the merge base is main head. A fresh repository-scoped search returned **no open pull requests**. The branch inventory returned 66 branches, including separate Cyber Chess 2 controller, focus, input, media, TV and XR workstreams. No concurrent branch was merged or modified.
+- A fresh title-focused Library search did not return the exact `Cyber Chess VR Offline.zip`; it returned other Cyber Chess backups and assets. Therefore this run did not materialize or independently reverify the ZIP. The previously recorded archive audit is historical evidence only.
+- Re-fetched the current branch's comparator and test source through GitHub. The test file contains **five** cases: identical input, appended suffix, changed byte, truncated candidate and invalid UTF-8. Executed an isolated local reconstruction of those fetched comparator/test definitions: **5/5 passed**; Python compilation passed. This does not constitute an execution of the repository files in-place or the real archive-to-candidate comparison.
+- The source audit still records the historical primary archive member at 3,387,783 bytes (Git blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`) and the current candidate at 3,387,927 bytes (Git blob `755cf5809f83875b8134a5540f64cba476fa3ba3`), a +144-byte size delta. The exact content difference remains unknown; do not infer or overwrite either source.
+- No game file, original archive, existing link, paused project, main branch, service setting or permission was changed. No deployment was triggered.
+
+**Exact next step:** continue Library search/listing until the exact ZIP is returned and materialize it read-only; then use an approved same-runtime transfer for `public/cyber-chess-2/index.html`, run the repository comparator against the real archive, and inspect the complete 144-byte diff. Preserve the current game unless the exact diff establishes a specific authorized change. Native headset and streaming checks remain hardware-dependent and unverified.
