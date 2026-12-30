@@ -137,3 +137,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - A GitHub search for open PRs was not conclusive: the connector returned an open issue (#5), not a pull request. Do not treat that result as PR status. No game file, existing link, paused project, or `main` content was changed; no Render deployment was triggered.
 
 **Exact next step:** establish a supported GitHub-to-container materialization route for `public/cyber-chess-2/index.html`, run the repository comparator against the verified ZIP, and inspect the complete diff before considering any game change. Keep the current game and existing links intact; leave all untested changes off `main`.
+
+
+## Cloud checkpoint · 2026-12-30 (latest archive verification)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and source-audit handoff. Repository metadata confirms the default branch is `main`; this non-deploying branch is 36 commits ahead and zero behind. Repository-scoped GitHub PR search returned no open PRs.
+- Recovered the exact Library archive using its previously indexed file ID and materialized it read-only: `Cyber Chess VR Offline.zip`, 3,852,708 bytes. Recomputed archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`; checked the exact four-member inventory, all CRCs, member sizes, SHA-256 values and Git blob IDs. All passed.
+- Re-fetched the branch's archive-verifier, comparator and comparator-test source through GitHub. Executed the verifier logic and four comparator regression cases in the cloud container: **archive verification passed; 4/4 regression tests passed; Python compilation passed**. The test cases cover identical source, appended bytes, changed bytes and invalid UTF-8.
+- The actual archive-to-current-HTML comparison remains outstanding. GitHub reports current candidate blob `755cf5809f83875b8134a5540f64cba476fa3ba3`; archive baseline is 3,387,783 bytes. The connector returns repository file content but no supported path was found to materialize that 3.39 MB candidate into the same container runtime. Do not infer the +144-byte diff.
+- Reviewed concurrent branch `test/cyber-chess-2-drawable-frame`: head `0922ae59ccb79cadb7ca3cda547e6879d5e0bd02`, 34 commits ahead and 5 behind main, with changes spanning Cyber Chess 2 and separate Four Player Chess projects. Its latest commit records simulated XR checks, but no matching push workflow run was returned. Do not merge this diverged multi-project branch as part of the archive migration.
+- No game file, existing link, paused project, `main`, Render configuration or credential was changed. No deployment was triggered.
+
+**Next step:** establish a supported same-runtime transfer of `public/cyber-chess-2/index.html` from this branch, run `tests/compare_chess_source.py` against the verified ZIP, inspect the exact 144-byte diff, and preserve the current game unless that diff establishes a specific authorized change. Native headset and tab-sharing checks remain hardware-dependent and unverified.
