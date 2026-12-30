@@ -99,3 +99,14 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, links, paused projects, main branch, or Render settings were changed.
 
 **Next step:** Materialize the migration-branch HTML candidate into the same runtime as the verified ZIP using an approved connected transfer route; run the comparator and review the diff before changing the game.
+
+
+## Automation checkpoint · 2026-12-30 (current connected-tool run)
+
+- Re-read the migration README and this source-audit handoff. GitHub compare confirms the migration branch is **41 commits ahead of `main`, zero behind**; its merge base is the current main head. Repository-scoped open-PR search returned no results. The branch search returned the migration branch plus separate controller, focus, input, media, TV, and XR fix/test workstreams; these remain untouched.
+- Re-fetched the exact comparator and test files from this branch. The checked-in test suite currently contains **five** cases: identical source, appended suffix, same-length changed byte, truncated candidate, and invalid UTF-8. Older checkpoint entries reporting four tests describe earlier test-suite revisions and are historical, not the current count.
+- Exhausted the recursive Library listing across 11 pages / 1,028 items. The exact `Cyber Chess VR Offline.zip` was **not present in the current listing**; therefore this run did not materialize or freshly verify the archive. The previously recorded archive checksum and member inventory remain historical audit evidence only for this run.
+- Re-fetched the current branch candidate `public/cyber-chess-2/index.html`; its Git blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. The audit records the historical archive member as 3,387,783 bytes and the current candidate as 3,387,927 bytes (+144), but the exact byte-level diff remains uninspected.
+- No game source, archive, existing link, paused project, `main` content, service setting, or permission was changed. No deployment was triggered.
+
+**Exact next step:** reacquire the exact ZIP through a new Library item/file reference or another supported connected source; then use a supported same-runtime transfer for the branch HTML, execute the checked-in comparator and all five tests against the actual files, and inspect the complete diff before considering a game change. Keep the current source and all existing links intact unless that evidence establishes a specific authorized migration.
