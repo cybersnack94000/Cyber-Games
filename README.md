@@ -149,3 +149,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, existing link, paused project, `main`, Render configuration or credential was changed. No deployment was triggered.
 
 **Next step:** establish a supported same-runtime transfer of `public/cyber-chess-2/index.html` from this branch, run `tests/compare_chess_source.py` against the verified ZIP, inspect the exact 144-byte diff, and preserve the current game unless that diff establishes a specific authorized change. Native headset and tab-sharing checks remain hardware-dependent and unverified.
+
+
+## Cloud checkpoint · 2026-12-30 (fresh archive verification and regression run)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and source-audit handoff. GitHub confirms the migration branch exists and is **37 commits ahead of `main`, zero behind** (merge base equals the current `main` head). A repository-scoped search returned no open pull requests. The branch inventory includes separate controller, input, focus, playback, TV, XR, and test branches; none was modified or merged.
+- Recovered the exact Library file `Cyber Chess VR Offline.zip` by its existing Library file ID and materialized it read-only in the cloud container (3,852,708 bytes). Recomputed archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`; verified the exact four-member inventory, all CRCs, and every member's size, SHA-256, and Git blob SHA-1. All checks passed.
+- Re-executed the checked-in archive-verifier logic and comparator regression cases in an isolated cloud workspace. **Archive verification passed; 4/4 comparator tests passed; Python compilation passed.** Covered identical source, appended suffix, changed byte, and invalid UTF-8.
+- Re-fetched the current branch candidate `public/cyber-chess-2/index.html` through GitHub; blob SHA remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. The audit records the archived primary member at 3,387,783 bytes and the candidate at 3,387,927 bytes (+144). A fresh direct cloud-network attempt to both `raw.githubusercontent.com` and `api.github.com` failed with DNS resolution errors, so the candidate still cannot be transferred into the archive's container runtime. The exact diff was not run; no inference is made about the 144 bytes.
+- No game file, archive, existing link, paused project, `main`, Render configuration, or credential was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer of the branch HTML (the GitHub connector currently returns it as response text only), then run the existing read-only comparator against the verified ZIP and inspect the complete diff. Preserve the current game unless that diff proves a specific authorized migration change. Keep all untested changes off `main`; native headset and live-streaming checks remain hardware-dependent and unverified.
