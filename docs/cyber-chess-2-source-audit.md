@@ -88,3 +88,14 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game file was changed, no archive was copied to the public repository, and `main`/Render were untouched.
 
 **Next step:** Use an approved GitHub-to-container materialization path for the current HTML candidate, then run the existing comparator and its four unit tests. Inspect the exact 144-byte diff before considering any source change.
+
+
+## Automation checkpoint · 2026-12-30 (fresh verification)
+
+- Re-discovered `Cyber Chess VR Offline.zip` through a ZIP-only recursive Library inventory and materialized it read-only (3,852,708 bytes).
+- Ran the exact archive-verifier source from this branch against the materialized ZIP: archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all member SHA-256/Git blob IDs, and ZIP CRCs passed.
+- Ran the exact branch comparator unit-test source with the exact branch comparator module in an isolated temporary directory: **4/4 passed**.
+- The current HTML candidate still has not been copied into the same runtime as the ZIP; therefore no real byte-level diff is claimed. The recorded +144-byte size delta remains unresolved.
+- No game source, links, paused projects, main branch, or Render settings were changed.
+
+**Next step:** Materialize the migration-branch HTML candidate into the same runtime as the verified ZIP using an approved connected transfer route; run the comparator and review the diff before changing the game.
