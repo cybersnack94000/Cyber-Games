@@ -43,7 +43,7 @@ The requested archive is verified and its primary HTML member is confirmed as th
 - Applied the existing `tests/chess.cjs` regression logic to the archived baseline member: local play and solo-vs-three-bots scenarios passed, including invalid moves, pawn lift/drop, bot turn progression and takeback state restoration.
 - HTML parser inventory passed: one inline script and no external script dependency.
 - Attempted the existing Playwright/Chromium mouse-flow test against the extracted archive member; the cloud browser environment blocked navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`, so browser interaction was not validated in this run.
-- Checked open PRs: none. The documentation branch is four commits ahead of `main`, zero behind; no main-branch change or deployment was made.
+- Checked open PRs: none. The documentation branch was eight commits ahead of `main` and zero behind at the 2026-12-29 run check; no open pull request was found. No main-branch change or deployment was made.
 
 ## Remaining work and next step
 
