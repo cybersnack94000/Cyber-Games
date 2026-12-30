@@ -183,3 +183,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, original archive, existing link, paused project, main branch, service setting or permission was changed. No deployment was triggered.
 
 **Exact next step:** continue Library search/listing until the exact ZIP is returned and materialize it read-only; then use an approved same-runtime transfer for `public/cyber-chess-2/index.html`, run the repository comparator against the real archive, and inspect the complete 144-byte diff. Preserve the current game unless the exact diff establishes a specific authorized change. Native headset and streaming checks remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-30 (current connected-tool run)
+
+- Re-read this migration backlog and the source-audit handoff. GitHub compare before this checkpoint showed the migration branch **41 commits ahead of `main`, zero behind**; the merge base equals the current main head. Repository-scoped open-PR search returned no results. The branch search surfaced separate Cyber Chess 2 controller, focus, input, media, TV, and XR fix/test branches; none was changed or merged.
+- Re-fetched the exact checked-in comparator and test sources. The current test module defines **five** regression cases (identical, appended suffix, changed byte, truncated candidate, invalid UTF-8). The source-audit handoff now distinguishes this current count from older four-test checkpoint records.
+- Exhausted the recursive Library listing: 11 pages and 1,028 items, with no exact `Cyber Chess VR Offline.zip` entry. This run did not materialize or freshly verify the archive; previous checksum and ZIP inventory results remain historical evidence, not a new verification.
+- Re-fetched `public/cyber-chess-2/index.html`; its current branch blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. The historical archive member is recorded as 3,387,783 bytes versus 3,387,927 bytes for the repository candidate (+144); the exact byte diff remains uninspected.
+- Updated [the source-audit handoff](docs/cyber-chess-2-source-audit.md) to record the current branch/PR check, exhausted Library search, five-test inventory, and exact next step. Documentation consistency assertions passed before the update. No game source, link, paused project, `main` content, service setting, or permission was changed. No deployment was triggered.
+
+**Exact next step:** reacquire the exact ZIP through a current Library file reference or another supported connected source; transfer the branch HTML into the same runtime; run the checked-in comparator and five regression tests against the real files; inspect the exact diff before deciding whether a migration is warranted. Preserve the current game and all existing links until that evidence is available.
