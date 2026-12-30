@@ -58,3 +58,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game files, links, paused projects, main-branch content, service settings, or credentials were changed.
 
 **Exact next step:** Reacquire the exact Library ZIP through a current Files result and materialize it read-only; then establish a same-runtime copy of the migration-branch HTML, run the existing comparator and four regression tests, and inspect the exact diff. Preserve the current game unless that diff demonstrates a specific authorized change. Native headset and streaming checks remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-30 (fresh connected-tool run)
+
+- Confirmed repository metadata: public repository, default branch `main`; migration branch exists. GitHub compare reports **26 commits ahead, zero behind**. Repository-scoped search returned **no open pull requests**.
+- Re-read the migration backlog, source audit, comparator, and comparator test source from the migration branch. The current HTML blob remains recorded as `755cf5809f83875b8134a5540f64cba476fa3ba3`; the audit records the archived baseline as 3,387,783 bytes and the repository candidate as 3,387,927 bytes (+144 bytes).
+- A fresh Library title search did not return `Cyber Chess VR Offline.zip`. A recursive Library listing's first page also did not contain it and returned a continuation cursor; the listing was not exhausted. Therefore, this run did **not** reverify or materialize the ZIP. Historical archive audit values remain historical evidence only.
+- Executed the four documented comparator regression scenarios in an isolated Python environment using a locally reconstructed test harness based on the fetched branch test source: identical input, appended suffix, changed byte, and invalid UTF-8. **4/4 passed**; Python compilation passed. This is not a claim that the repository files were executed in-place, nor that the real archive-to-candidate comparison ran.
+- No game file, archive, existing link, paused project, or `main` content was changed. No deployment was triggered.
+
+**Exact next step:** continue the Library listing from its returned cursor until exhausted and locate the exact ZIP by name; materialize it read-only. Then transfer the branch HTML through a same-runtime supported route, run the repository comparator against the real archive and exact candidate, and inspect the +144-byte diff before considering any migration. Keep all changes off `main` until the release gate is met.
