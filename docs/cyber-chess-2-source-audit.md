@@ -47,7 +47,7 @@ The requested archive is verified and its primary HTML member is confirmed as th
 
 ## Reproducible 144-byte comparison
 
-Added \`tests/compare_chess_source.py\`, a read-only comparator that reads the archived \`Cyber-Chess-VR-Offline.html\` member and a candidate HTML file. It reports exact byte lengths and delta, first differing byte offset, SHA-256 and Git blob IDs, and a UTF-8 unified diff. It never writes to either source. Run it with \`python tests/compare_chess_source.py "/path/to/Cyber Chess VR Offline.zip" public/cyber-chess-2/index.html\`. Four unit tests cover identical files, appended bytes, same-length byte changes, and rejection of invalid UTF-8. The comparator was also exercised against a temporary exact extraction of the actual Library archive member; it reported identical content, zero-byte delta, and the expected baseline Git blob \`83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7\`.
+Added `tests/compare_chess_source.py`, a read-only comparator that reads the archived `Cyber-Chess-VR-Offline.html` member and a candidate HTML file. It reports exact byte lengths and delta, first differing byte offset, SHA-256 and Git blob IDs, and a UTF-8 unified diff. It never writes to either source. Run it with `python tests/compare_chess_source.py "/path/to/Cyber Chess VR Offline.zip" public/cyber-chess-2/index.html`. Four unit tests cover identical files, appended bytes, same-length byte changes, and rejection of invalid UTF-8. The comparator was also exercised against a temporary exact extraction of the actual Library archive member; it reported identical content, zero-byte delta, and the expected baseline Git blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`.
 
 ## Remaining work and next step
 
