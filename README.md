@@ -115,3 +115,13 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, archive, existing link, paused project, main branch, service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported GitHub-to-container materialization route for the current branch's `public/cyber-chess-2/index.html`, then run the existing comparator against the already verified ZIP and inspect the exact +144-byte diff. Keep the current game preserved unless the diff establishes a specific authorized migration change. Review the separate controller/XR/input branches and their tests before selecting any integration candidate. Native headset and streaming tests remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-30 (branch and PR inventory)
+
+- Re-read this migration backlog and the source-audit handoff before continuing. The current migration branch compares against `main` as **32 commits ahead, zero behind**; the merge base is the current `main` head. No open pull requests were returned by a repository-scoped GitHub search.
+- Completed the paginated branch inventory. GitHub returned 66 branch names on the first page and no continuation cursor; the listed branches include the Cyber Chess 2 controller, input, focus, playback, TV, XR, and test workstreams, plus the existing migration/release branches. These remain separate and were not merged or modified.
+- Re-fetched `docs/cyber-chess-2-source-audit.md` and `tests/test_compare_chess_source.py` from the migration branch. The audit continues to record the verified Library archive baseline (3,387,783-byte primary HTML member) and current candidate (3,387,927 bytes, +144); the exact diff remains uninspected. The four regression tests in the checked-in suite cover identical input, appended suffix, changed byte, and invalid UTF-8.
+- No game source, existing links, Library archive, paused project, or `main` content was changed. No deployment was triggered. This run did not execute the comparator because the current GitHub file-fetch connector still provides content as a response rather than a container-mounted file.
+
+**Exact next step:** use a supported connected cloud file-transfer/materialization path to place the current branch HTML in the same runtime as the verified Library ZIP, then execute the repository comparator and inspect the exact +144-byte diff. Do not replace the current game with the older archive baseline.
