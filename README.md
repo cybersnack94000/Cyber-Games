@@ -69,3 +69,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, archive, existing link, paused project, or `main` content was changed. No deployment was triggered.
 
 **Exact next step:** continue the Library listing from its returned cursor until exhausted and locate the exact ZIP by name; materialize it read-only. Then transfer the branch HTML through a same-runtime supported route, run the repository comparator against the real archive and exact candidate, and inspect the +144-byte diff before considering any migration. Keep all changes off `main` until the release gate is met.
+
+
+## Automation checkpoint · 2026-12-30 (archive and regression verification)
+
+- Re-ran a ZIP-only recursive Library inventory and located the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip` (3,852,708 bytes; file ID `file_00000000bbe492a7add978ac7b383a67`). Materialized the original archive read-only to the cloud working container.
+- Executed the branch's exact `tests/verify_chess_archive.py` logic against the materialized archive. Archive SHA-256, exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and all ZIP CRC checks passed.
+- Re-fetched the exact branch versions of `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py`; executed those exact source contents in an isolated temporary directory. All four regression tests passed: identical source, appended suffix, changed byte, and invalid UTF-8.
+- GitHub confirms the migration branch is 27 commits ahead of `main`, zero behind. Repository-scoped search returned no open pull requests. The current branch game remains preserved; no game source or link was modified.
+- The real archive-to-current-HTML byte comparison remains outstanding. The GitHub file fetch returns source text, but no connected GitHub-to-container materialization operation is exposed; do not claim the 144-byte diff was inspected. The historical source audit records 3,387,783 baseline bytes versus 3,387,927 current bytes (+144).
+- No changes were made to `main`, no Render deployment was triggered, and paused projects remain paused.
+
+**Exact next step:** Establish a supported same-runtime copy of `public/cyber-chess-2/index.html` from this branch, run `tests/compare_chess_source.py` against the already verified Library ZIP, and inspect the precise diff before deciding whether any game change is justified. Keep the existing game and all links intact until then.
