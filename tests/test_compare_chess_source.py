@@ -49,7 +49,7 @@ class SourceComparisonTests(unittest.TestCase):
         self.assertEqual(result["delta_bytes"], 0)
 
     def test_non_utf8_candidate_is_rejected(self):
-        self.candidate.write_bytes(b"\\xff")
+        self.candidate.write_bytes(bytes([255]))
         with self.assertRaises(UnicodeDecodeError):
             module.compare(self.archive, self.candidate)
 
