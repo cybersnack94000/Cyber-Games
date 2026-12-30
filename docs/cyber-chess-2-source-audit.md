@@ -45,6 +45,10 @@ The requested archive is verified and its primary HTML member is confirmed as th
 - Attempted the existing Playwright/Chromium mouse-flow test against the extracted archive member; the cloud browser environment blocked navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`, so browser interaction was not validated in this run.
 - Checked open PRs: none. The documentation branch was eight commits ahead of `main` and zero behind at the 2026-12-29 run check; no open pull request was found. No main-branch change or deployment was made.
 
+## Reproducible 144-byte comparison
+
+Added \`tests/compare_chess_source.py\`, a read-only comparator that reads the archived \`Cyber-Chess-VR-Offline.html\` member and a candidate HTML file. It reports exact byte lengths and delta, first differing byte offset, SHA-256 and Git blob IDs, and a UTF-8 unified diff. It never writes to either source. Run it with \`python tests/compare_chess_source.py "/path/to/Cyber Chess VR Offline.zip" public/cyber-chess-2/index.html\`. Four unit tests cover identical files, appended bytes, same-length byte changes, and rejection of invalid UTF-8. The comparator was also exercised against a temporary exact extraction of the actual Library archive member; it reported identical content, zero-byte delta, and the expected baseline Git blob \`83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7\`.
+
 ## Remaining work and next step
 
 The archive-location blocker is resolved. The source comparison task remains: compare the 144-byte delta between the verified ZIP baseline and the current repository file, then review the separate HTML capture only if it contains independently useful game changes. Preserve the current repository version and run the documented Node, Chromium/WebGL, offline mouse, bot, undo, and portal tests for any code change. Native headset and external streaming behavior still require supported hardware and remain unverified.
