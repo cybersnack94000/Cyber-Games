@@ -34,10 +34,11 @@ class SourceComparisonTests(unittest.TestCase):
         self.assertIsNone(result["first_difference"])
 
     def test_added_suffix_reports_exact_byte_delta(self):
-        self.candidate.write_bytes(self.baseline + b"<!-- preserved change -->")
+        suffix = b"<!-- preserved change -->"
+        self.candidate.write_bytes(self.baseline + suffix)
         result = module.compare(self.archive, self.candidate)
         self.assertFalse(result["identical"])
-        self.assertEqual(result["delta_bytes"], len(b"<!-- preserved change -->"))
+        self.assertEqual(result["delta_bytes"], len(suffix))
         self.assertEqual(result["first_difference"], len(self.baseline))
 
     def test_changed_byte_reports_offset(self):
@@ -47,6 +48,13 @@ class SourceComparisonTests(unittest.TestCase):
         result = module.compare(self.archive, self.candidate)
         self.assertEqual(result["first_difference"], 7)
         self.assertEqual(result["delta_bytes"], 0)
+
+    def test_truncated_candidate_reports_first_missing_byte(self):
+        self.candidate.write_bytes(self.baseline[:-1])
+        result = module.compare(self.archive, self.candidate)
+        self.assertFalse(result["identical"])
+        self.assertEqual(result["delta_bytes"], -1)
+        self.assertEqual(result["first_difference"], len(self.baseline) - 1)
 
     def test_non_utf8_candidate_is_rejected(self):
         self.candidate.write_bytes(bytes([255]))
