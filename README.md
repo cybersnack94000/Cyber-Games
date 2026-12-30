@@ -93,3 +93,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, existing link, paused project, or `main` content was changed. No deployment was triggered.
 
 **Exact next step:** provide a supported GitHub-to-container file transfer for the exact branch HTML (or another connected materialization path), then run `python tests/compare_chess_source.py \"/path/to/Cyber Chess VR Offline.zip\" public/cyber-chess-2/index.html` and inspect the complete diff before considering a source change. Keep the existing game preserved and all untested changes off `main`.
+
+
+## Automation checkpoint · 2026-12-30 (fresh Library inventory)
+
+- Re-read this migration backlog before continuing. The migration branch still exists; the latest branch inventory also shows many separate Cyber Chess 2 fix/test branches. No repository-scoped open pull requests were returned. Do not merge or cherry-pick those branches without reviewing their exact diffs and test evidence.
+- Fresh Library search did not return the exact `Cyber Chess VR Offline.zip`. It did return a separate file named `Cyber Chess 2.html`; materialized it read-only and verified it as valid UTF-8 HTML, 3,476,096 bytes, SHA-256 `1e3eebc35c168d621e86c852daadabaf114b6f3bb03c4a5b55513fcd61740659`. The document's saved-from URL identifies the Cyber Chess 2 ChatGPT site. This is a distinct Library backup, not proof that it is the requested ZIP or the same historical baseline; it has not been imported or substituted.
+- The exact named ZIP is not currently re-established from the fresh search results. Previous archive audit values remain historical evidence only for this run. The +144-byte archive-to-current-game comparison is still not performed in this runtime.
+- The branch inventory reveals independent Cyber Chess 2 controller, focus, input, media, and XR branches. These are concurrent candidate workstreams; no changes were cherry-picked because their integration status and tests have not been reviewed.
+- No game source, link, paused project, main-branch content, service, or permission was changed. No deployment was triggered.
+
+**Exact next step:** recover the exact `Cyber Chess VR Offline.zip` from a current Library result (or use the separately verified `Cyber Chess 2.html` only after inspecting its full provenance and intended scope), then obtain a same-runtime copy of the branch HTML and run the repository comparator. Review relevant concurrent fix branches and their tests before selecting any integration candidate. Keep all work off `main` until the source and release gates pass.
