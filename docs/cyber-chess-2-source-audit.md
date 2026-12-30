@@ -62,3 +62,15 @@ It reports exact byte lengths and delta, first differing byte offset, SHA-256 an
 ## Remaining work and next step
 
 The archive-location blocker is resolved. The exact 144-byte content difference is not yet explained. Materialize the current GitHub HTML candidate into the same cloud execution environment as the Library ZIP, run the comparator, and review only the resulting exact diff. Preserve the current repository version unless the diff demonstrates a specific authorized migration change. Native headset and external streaming behavior still require supported hardware and remain unverified.
+
+
+## Automation checkpoint · 2026-12-30
+
+- Re-listed the Library ZIP inventory and confirmed the exact file is still present at `/Cyber Chess VR Offline.zip` (3,852,708 bytes; Library file ID `file_00000000bbe492a7add978ac7b383a67`).
+- Materialized the ZIP read-only into the cloud working container and independently revalidated its SHA-256, exact four-member inventory, every member's size/SHA-256/Git blob SHA-1, and ZIP CRCs. All checks passed.
+- Re-fetched the migration-branch game through the connected GitHub integration: 3,387,927 UTF-8 bytes; blob SHA `755cf5809f83875b8134a5540f64cba476fa3ba3`. The archive baseline remains 3,387,783 bytes, so the verified size delta is exactly +144 bytes.
+- Rechecked GitHub branch state: branch head `234c04e667664191e1fcd35cc7fd52540f9477c9`; 22 commits ahead of `main`, zero behind. No open pull requests.
+- The exact byte-level diff is still not inspected: the GitHub file-fetch result and Library archive are exposed through separate cloud interfaces, and the current HTML candidate has not been materialized into the archive's container filesystem. Do not infer what the 144 bytes contain from size or hash alone.
+- No game files were changed; no archive or unrelated file was added to the public repository. No main-branch changes or deployment.
+
+**Next step:** Obtain a same-runtime byte copy of the branch's current HTML (using an approved GitHub file materialization path), then run `tests/compare_chess_source.py` and its four unit tests. Review the exact diff before deciding whether a source change is warranted.
