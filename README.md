@@ -160,3 +160,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, archive, existing link, paused project, `main`, Render configuration, or credential was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported same-runtime transfer of the branch HTML (the GitHub connector currently returns it as response text only), then run the existing read-only comparator against the verified ZIP and inspect the complete diff. Preserve the current game unless that diff proves a specific authorized migration change. Keep all untested changes off `main`; native headset and live-streaming checks remain hardware-dependent and unverified.
+
+
+## Cloud checkpoint · 2026-12-30 (truncated-source regression coverage)
+
+- Re-read the Cyber Chess 2 / VR Offline backlog and source-audit notes. GitHub compare confirms the migration branch is 38 commits ahead of `main`, zero behind; repository-scoped open-PR search returned no results. The default branch remains `main`.
+- Added a regression case to `tests/test_compare_chess_source.py` for a candidate that is a strict prefix of the archived baseline. It asserts the exact negative byte delta and that the first differing offset is the first missing byte. This closes the shorter-file boundary case in the read-only comparator test suite; no game code or archive was changed.
+- Ran the comparator regression suite in an isolated cloud Python environment: **5/5 passed**, including identical input, appended suffix, changed byte, truncated candidate, and invalid UTF-8. The suite uses temporary ZIP and candidate files and does not alter project source.
+- A fresh title-focused Library search did not return the exact `Cyber Chess VR Offline.zip`; this run therefore does not claim fresh archive-byte verification. The prior source-audit record remains the documented provenance and checksum evidence. The current GitHub HTML candidate remains recorded as 3,387,927 bytes / blob `755cf5809f83875b8134a5540f64cba476fa3ba3`; the historical ZIP member is 3,387,783 bytes. The exact +144-byte content diff is still not inspected.
+- No concurrent open PRs were returned. The branch-name search did not yield a reliable complete inventory, so no claim is made that all independent branches were enumerated or reviewed.
+- No game file, existing link, paused project, `main`, Render configuration, or credential was changed. No deployment was triggered.
+
+**Exact next step:** reacquire the exact ZIP through a current Library listing and materialize it read-only; then establish a supported same-runtime transfer of the branch HTML, run the actual archive-to-candidate comparator, and inspect the exact 144-byte diff before considering any game change. Keep the current game and links intact until that evidence exists.
