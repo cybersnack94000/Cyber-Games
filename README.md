@@ -29,7 +29,8 @@ Project archive — December 29, 2026.
 3. **Compare before importing.** The archive's primary HTML is the historical baseline, not a new version. Its separate `Original/Cyber Chess 2.html` capture contains ChatGPT toolbar/account integration references and external YouTube/Twitch player references. Do not import the capture wholesale; exclude platform-specific artifacts and unreviewed embedded data.
 4. **Validate remaining runtime behavior.** Re-run the documented Node, Chromium/WebGL, offline mouse, solo-bot, undo and portal/touch tests after any source change. Native headset behavior and live streaming remain unverified and must be tested on supported hardware before being marked complete.
 5. **Reproducible archive check.** Run `python tests/verify_chess_archive.py "/path/to/Cyber Chess VR Offline.zip"` after materializing the Library archive. The test checks the archive SHA-256, exact four-member inventory, every CRC, member SHA-256 values and canonical Git blob IDs. The ZIP remains in the Library and is not copied into the public repository.
-6. **Release gate.** Keep changes on a non-deploying branch until source provenance, migration scope, automated tests and link preservation are verified. Do not merge untested work to `main`.
+6. **Byte-level comparison tool.** Run \`python tests/compare_chess_source.py "/path/to/Cyber Chess VR Offline.zip" public/cyber-chess-2/index.html\` to report both file sizes, exact byte delta, first differing byte, SHA-256 values, Git blob IDs and a UTF-8 unified diff. The tool is read-only and does not modify either source. Its unit tests are \`python -m unittest discover -s tests -p 'test_compare_chess_source.py' -v\`.
+7. **Release gate.** Keep changes on a non-deploying branch until source provenance, migration scope, automated tests and link preservation are verified. Do not merge untested work to `main`.
 
 ## Migration status
 
