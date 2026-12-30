@@ -35,3 +35,14 @@ Project archive — December 29, 2026.
 ## Migration status
 
 Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and East King 3D are available through the portal. Cyber Chess 2's migrated baseline is preserved and the exact ZIP is located and verified. The 144-byte delta between the archived baseline member and current repository file remains unexplained; comparison of the two additional Library HTML backups and physical-headset / streaming verification remain open. The full archive remains incomplete.
+
+## Automation checkpoint · 2026-12-30 (current run)
+
+- Rechecked repository metadata and the named migration branch. The repository default remains `main`; the migration branch exists and compares as 24 commits ahead, zero behind. No open pull requests were returned.
+- Re-read this README backlog and the source audit before continuing.
+- Re-listed the Library through semantic search and materialized the exact `Cyber Chess VR Offline.zip` using its Library file ID. Independently recomputed archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, verified the exact four-member inventory, all CRCs, and each member's SHA-256 and Git blob ID. All passed.
+- Re-fetched the exact branch versions of `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py`. Executed the four unit tests in a clean temporary cloud directory using those exact retrieved source contents: 4/4 passed (identical input, appended suffix, changed byte, invalid UTF-8).
+- Attempted to retrieve the current branch HTML into the same runtime for the real diff. The GitHub connector returned the text and blob SHA `755cf5809f83875b8134a5540f64cba476fa3ba3`, but container outbound DNS lookup for `raw.githubusercontent.com` failed. The connector's file-fetch action does not expose a container materialization operation. Therefore the actual +144-byte diff remains uninspected; do not infer its contents.
+- The branch source HTML remains 3,387,927 bytes; the archive baseline is 3,387,783 bytes. No game file, existing link, paused project, or `main` content was changed. No deployment was triggered.
+
+**Exact next step:** establish an approved GitHub-to-container transfer for `public/cyber-chess-2/index.html` (or provide a connected file-materialization route), then run the existing comparator against the already materialized ZIP and inspect the precise 144-byte diff. Preserve the current game unless the diff demonstrates a specific authorized migration change. Native headset and live streaming tests remain pending on supported hardware.
