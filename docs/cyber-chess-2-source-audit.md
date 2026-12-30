@@ -74,3 +74,17 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game files were changed; no archive or unrelated file was added to the public repository. No main-branch changes or deployment.
 
 **Next step:** Obtain a same-runtime byte copy of the branch's current HTML (using an approved GitHub file materialization path), then run `tests/compare_chess_source.py` and its four unit tests. Review the exact diff before deciding whether a source change is warranted.
+
+
+## Independent archive verification · 2026-12-29
+
+- Re-discovered the exact Library archive using a ZIP-only recursive Library inventory: `Cyber Chess VR Offline.zip`, 3,852,708 bytes. Materialized it read-only to the cloud container.
+- Independently recalculated archive SHA-256: `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`.
+- Re-ran ZIP CRC validation: passed. Recalculated all four member sizes, SHA-256 values, and Git blob SHA-1 values; they match the inventory above.
+- Re-fetched the branch's current `public/cyber-chess-2/index.html` through the connected GitHub integration: 3,387,927 UTF-8 bytes; blob SHA `755cf5809f83875b8134a5540f64cba476fa3ba3`. The archive's primary HTML member is 3,387,783 bytes and blob SHA `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`; the +144-byte difference is confirmed, but its content has not been inspected.
+- GitHub comparison against `main`: 23 commits ahead, zero behind; no open pull requests. No unrelated changes or concurrent PR work were detected.
+- Attempted a same-runtime Git clone to enable the exact byte diff, but outbound DNS/network access from the container is unavailable. The GitHub connector returns file text but does not expose a materialization operation into the container. No source changes were made.
+- ZIP integrity and archive inventory checks passed. The comparator's four unit tests were not run in this execution because the repository test file is not available in the container; do not report them as passed.
+- No game file was changed, no archive was copied to the public repository, and `main`/Render were untouched.
+
+**Next step:** Use an approved GitHub-to-container materialization path for the current HTML candidate, then run the existing comparator and its four unit tests. Inspect the exact 144-byte diff before considering any source change.
