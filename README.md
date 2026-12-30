@@ -7,7 +7,7 @@ Project archive — December 29, 2026.
 | Project | Migration status |
 |---|---|
 | Cyber Chess 2 / VR Offline | [Offline launcher](public/cyber-chess-2/index.html) and [migration / test record](docs/cyber-chess-2.md); baseline migrated, additional source comparison pending |
-| Cyber Chess / VR | Two HTML backups located in Library (3,284,670 and 3,476,096 bytes); exact requested ZIP not located and version comparison pending |
+| Cyber Chess / VR | Two distinct HTML backups located in Library (3,284,670 and 3,476,096 bytes); original-source comparison pending |
 | Four Player Chess 2D / 3D / VR | [2D v2.2 with takeback fix](public/four-player-2d/index.html) · 3D and VR archives on migration branches |
 | Four Player Xiangqi Wood / 3D / VR | [Carved Wood v2.2](public/xiangqi-wood/index.html) · [3D East King](public/xiangqi-3d/index.html) · headset testing pending |
 | Cyber Chess YouTube TV / VR Room / Extra | Source export pending |
@@ -25,7 +25,7 @@ Project archive — December 29, 2026.
 ## Cyber Chess 2 / VR Offline migration backlog
 
 1. **Preserve the migrated baseline.** The offline launcher and embedded game are already in `public/cyber-chess-2/`; see [migration and test record](docs/cyber-chess-2.md) for the recorded CRC, blob-match and functional-test evidence. Keep the original ChatGPT site link above unchanged.
-2. **Source inventory checked.** On December 29, 2026, exact-name Library search did not find `Cyber Chess VR Offline.zip`. Two distinct HTML candidates were inspected read-only: `Cyber-Chess-Index-VR.html` (3,284,670 bytes) and `Cyber Chess 2.html` (3,476,096 bytes). Their SHA-256 hashes, structural inventory and platform-capture caveats are recorded in the [source audit](docs/cyber-chess-2-source-audit.md).
+2. **Source archive located and verified.** The exact `Cyber Chess VR Offline.zip` was found by recursive Library inventory. Its CRC checks passed, and its primary HTML member's Git blob matches the historical migrated source. The current repository game is 144 bytes larger and has been preserved. See the [source archive audit](docs/cyber-chess-2-source-audit.md) for SHA-256 hashes, archive inventory and comparison details.
 3. **Compare before importing.** The Cyber Chess 2 HTML contains ChatGPT toolbar/account integration references and external YouTube/Twitch player references. These are not approved game dependencies. Do not import the capture wholesale. Compare its game code with the migrated baseline and exclude platform-specific artifacts and unreviewed embedded data.
 4. **Validate remaining runtime behavior.** Re-run the documented Node, Chromium/WebGL, offline mouse, solo-bot, undo and portal/touch tests after any source change. Native headset behavior and live streaming remain unverified and must be tested on supported hardware before being marked complete.
 5. **Release gate.** Keep changes on a non-deploying branch until source provenance, migration scope, automated tests and link preservation are verified. Do not merge untested work to `main`.
