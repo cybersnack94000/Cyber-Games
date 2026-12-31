@@ -205,3 +205,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, original archive, existing link, paused project, `main` content, service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish an approved same-runtime transfer for `public/cyber-chess-2/index.html`, run the checked-in comparator against this freshly verified ZIP, inspect the exact +144-byte diff, then run the five checked-in unit tests. Preserve the current game unless the diff demonstrates a specific authorized migration change. Native headset and streaming checks remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-30 (fresh archive and exact regression run)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and checked current GitHub state. The migration branch compares as **45 commits ahead of `main`, zero behind**; merge base is the current main head. Repository-scoped open-PR search returned no open pull requests. Separate controller, focus, input, media, TV, and XR work branches remain untouched.
+- Re-listed the Library ZIP inventory and found the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip` (3,852,708 bytes). Materialized it read-only into the cloud container.
+- Ran the branch's exact `tests/verify_chess_archive.py` source against the materialized archive: archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, every member's size/SHA-256/Git blob SHA-1, and ZIP CRC checks all passed.
+- Re-fetched the exact branch versions of `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py`, placed those source contents in an isolated temporary cloud directory, and ran `python -m unittest discover -s tests -p 'test_compare_chess_source.py' -v`: **5/5 passed** (identical source, appended suffix, same-length changed byte, truncated candidate, invalid UTF-8). Python compilation passed.
+- Re-fetched `public/cyber-chess-2/index.html`; its Git blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. The archive primary member remains 3,387,783 bytes (blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`); the repository candidate is recorded as 3,387,927 bytes (+144). The exact diff is **still not inspected**: current GitHub file content is available through the connector, but no supported same-runtime file materialization route into the archive container was exposed. No inference is made about the extra bytes.
+- No game source, archive, existing link, paused project, `main` content, Render service setting, or permission was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer for the current branch HTML, run the checked-in comparator against the freshly verified ZIP, inspect the full +144-byte diff, and only then decide whether a specific authorized source change is needed. Preserve the current game and all existing links until that comparison is complete. Native headset and streaming behavior remain hardware-dependent and unverified.
