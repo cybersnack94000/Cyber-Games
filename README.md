@@ -309,3 +309,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, archive, existing link, paused project, main-branch content, service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported same-runtime transfer of the fetched branch HTML, run the checked-in read-only comparator against the freshly verified Library ZIP, and inspect the exact diff. Preserve the existing game unless that diff demonstrates a specific authorized migration change. Native headset and streaming tests remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-31 (fresh cloud archive verification)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and source audit. Current compare against `main`: **58 commits ahead, zero behind**; the merge base is the current `main` head. Repository-scoped open-PR search returned no results. The compare shows only `README.md`, the source audit, and three comparator/archive test files as branch changes; no game source is included in this branch delta.
+- A fresh recursive Library ZIP inventory located the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip` (3,852,708 bytes; current file ID `file_00000000bbe492a7add978ac7b383a67`). Materialized it read-only. Ran the archive verifier logic fetched from this branch: archive SHA-256, exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and every ZIP CRC passed.
+- Re-fetched the branch comparator and five-case unit-test source. Executed the fetched comparator/test logic in an isolated cloud Python workspace: **5/5 tests passed** (identical input, appended suffix, same-length byte change, truncated candidate, invalid UTF-8). This was isolated execution of the fetched source logic, not an in-place Git checkout or full browser/headset test.
+- The source archive's primary HTML is the already-migrated historical baseline (3,387,783 bytes; blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`). Current repository candidate remains recorded as 3,387,927 bytes; its +144-byte difference has not been inspected at byte level. The connected GitHub fetch exposes text and blob metadata but not a same-runtime container materialization route for this 3.39 MB file. No source difference is inferred.
+- No game source, existing link, paused project, `main`, Render configuration, permission, or credential was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported connected same-runtime materialization of the current `public/cyber-chess-2/index.html`, run the repository comparator against the freshly verified Library ZIP, and inspect the exact diff. Preserve the current game unless that diff establishes a specific authorized migration change. Native headset and streaming verification remain hardware-dependent.
