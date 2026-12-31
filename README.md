@@ -403,3 +403,13 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - The recorded 144-byte size delta remains unresolved. Do not infer its contents. No game source, archive, existing link, paused project, main branch, Render configuration, permission or credential was changed. No deployment was triggered.
 
 **Exact next step:** obtain an approved connected route that writes the GitHub-returned candidate bytes into the same container as the verified ZIP; then run the checked-in read-only comparator and five-case unit suite against the real files, inspect the full diff, and consider only a narrowly scoped migration justified by that evidence. Keep the current game and all links unchanged until then. Native headset and streaming checks remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-31 (fresh archive verification)
+
+- Recovered the exact Library `Cyber Chess VR Offline.zip` through a completed paginated inventory and materialized it read-only. Archive SHA-256, exact four-member inventory, member sizes, CRCs, SHA-256 values and Git blob identities all passed the checked-in verifier's expectations.
+- Rehydrated the checked-in comparator/test logic in an isolated cloud workspace: **5/5 comparator regression tests passed**; Python compilation passed. This was not a full Git checkout or browser/headset test.
+- Current candidate `public/cyber-chess-2/index.html` remains blob `755cf5809f83875b8134a5540f64cba476fa3ba3`; archive baseline remains 3,387,783 bytes and candidate 3,387,927 bytes (+144). The actual byte diff is still uninspected because the GitHub connector does not provide a same-runtime materialization route for the candidate. Do not infer the difference.
+- The non-deploying branch compares **71 commits ahead, zero behind**; no open pull requests were returned. No game source or links changed; no deployment was triggered. See the [updated cloud handoff](docs/cyber-chess-2-cloud-handoff-2026-12-31.md).
+
+**Next step:** transfer the complete candidate HTML into the ZIP's runtime, run the real comparator and inspect the full diff before considering any source change.
