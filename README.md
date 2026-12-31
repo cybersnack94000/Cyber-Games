@@ -217,3 +217,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, archive, existing link, paused project, `main` content, Render service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported same-runtime transfer for the current branch HTML, run the checked-in comparator against the freshly verified ZIP, inspect the full +144-byte diff, and only then decide whether a specific authorized source change is needed. Preserve the current game and all existing links until that comparison is complete. Native headset and streaming behavior remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-30 (fresh archive and regression verification)
+
+- Recovered the exact Library item `Cyber Chess VR Offline.zip` using its recorded Library file ID and materialized it read-only to the cloud container (/`mnt/data/cyber-games-source/Cyber Chess VR Offline.zip`). The file is 3,852,708 bytes; independently recomputed SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`.
+- Recreated the fetched branch archive-verifier logic in the container and executed it against the materialized archive. Exact four-member inventory, all member sizes, SHA-256 values, Git blob IDs, and ZIP CRC checks passed.
+- Recreated the fetched branch comparator and test logic in the container and ran the five regression scenarios: identical source, appended suffix, changed byte, truncated candidate, and invalid UTF-8. **5/5 passed**; Python compilation passed. These were locally reconstructed copies of the retrieved source, not a byte-for-byte checkout of the repository files.
+- GitHub branch state at start of run: migration branch head `43739eb2830eb5294cf83ce6a9f63af5953f8c84`; `main` head `f4fae8a3623727a4ab470000ba3f415f1de22b4b`; 46 commits ahead, zero behind. Repository-scoped open-PR search returned no results. The branch search confirms the migration branch and separate Cyber Chess fix workstreams; none were modified.
+- Re-fetched `public/cyber-chess-2/index.html` from the migration branch; blob SHA remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. Its historical size is 3,387,927 bytes versus 3,387,783 bytes for the verified archive primary member (+144). Attempted raw GitHub transfer from the container; this run failed with DNS resolution error for `raw.githubusercontent.com`. Therefore the real byte-level comparison and exact diff remain outstanding. Do not infer the 144 bytes or overwrite either version.
+- No game file, archive, existing link, paused project, `main` content, Render service setting, or permission was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer of the current branch HTML, then run the checked-in comparator against the verified ZIP and inspect the full diff. Preserve the current game unless that diff demonstrates a specific authorized migration change. Keep all untested work off `main`.
