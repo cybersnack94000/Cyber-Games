@@ -17,3 +17,13 @@
 ## Exact next step
 
 Obtain a supported connected route that materializes the complete GitHub candidate bytes into the same runtime as the Library ZIP. Then run the checked-in read-only comparator against the actual files and inspect the complete diff. Preserve the current game unless that evidence establishes a specific authorized migration. Keep native headset and external streaming checks marked unverified until supported hardware tests are available.
+
+## Automation checkpoint · 2026-12-31 (fresh Library and regression verification)
+
+- Re-read the README migration backlog, source-audit record, comparator and five-case test source before work. Current GitHub compare reports the non-deploying migration branch **70 commits ahead of main, zero behind**; its merge base is the current main head. Repository-scoped search returned **zero open pull requests**.
+- A fresh recursive ZIP-only Library listing located the exact `Cyber Chess VR Offline.zip` (3,852,708 bytes). Materialized the original archive read-only into the cloud container and ran the fetched archive-verifier logic against it. Archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and all ZIP CRC checks passed.
+- Reconstructed the fetched comparator and five-case test module in an isolated temporary cloud workspace, compiled the verifier/comparator/test modules, and ran the unit suite: **5/5 passed** (identical, appended suffix, changed byte, truncated candidate, invalid UTF-8). The test logic was reconstructed from the fetched GitHub source; this was not a full Git checkout or an in-place execution of repository files.
+- Fresh GitHub fetch confirms the current candidate remains `public/cyber-chess-2/index.html`, blob `755cf5809f83875b8134a5540f64cba476fa3ba3`. The archived primary HTML remains 3,387,783 bytes, while the candidate metadata records 3,387,927 bytes (+144). The full candidate bytes still cannot be transferred into the archive container through a supported connected action, so the real archive-to-candidate comparison and exact diff remain unrun. Do not infer the 144-byte contents.
+- No game source, archive, existing link, paused project, main branch, Render configuration, permission, credential, or unrelated file was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer of the complete GitHub candidate, then run the checked-in read-only comparator against the verified Library ZIP and inspect the full diff. Preserve the current game unless that evidence establishes a specific authorized migration. Keep headset and external streaming checks marked unverified until supported hardware tests are available.
