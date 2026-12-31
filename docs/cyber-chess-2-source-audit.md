@@ -120,3 +120,14 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - Current branch comparison: 43 ahead, zero behind `main`; repository-scoped open-PR search returned no results. Comparator unit tests were inspected but not executed in this run. No game file, link, main content, paused project, setting, or permission changed; no deployment triggered.
 
 **Next:** transfer the candidate HTML into the archive's runtime using an approved connected route, run the real comparator and all five checked-in tests, inspect the full diff, and preserve the current game unless an authorized change is demonstrated.
+
+
+## Automation checkpoint · 2026-12-30 (fresh ZIP recovery and five-test run)
+
+- Re-read the Cyber Chess 2 / VR Offline README backlog, source audit, comparator and test source before continuing. GitHub repository metadata confirms the default branch is `main`; compare reports this migration branch **50 commits ahead, zero behind**. A repository-scoped open-PR search returned no results. The branch inventory includes separate controller, focus, input, media, TV and XR workstreams; none were modified.
+- A fresh Library ZIP-only recursive listing located the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip`, file ID `file_00000000bbe492a7add978ac7b383a67`, size 3,852,708 bytes. Materialized it read-only. The archive SHA-256, exact four-member inventory, all four member sizes/SHA-256/Git blob IDs, and every ZIP CRC passed the checked-in verifier's recorded expectations.
+- Re-fetched the branch comparator and five-case test source. Ran all five comparator regression cases in an isolated temporary Python directory: identical source, appended suffix, same-length changed byte, truncated candidate, and invalid UTF-8. **5/5 passed.** The comparator/test source was recreated from the exact fetched source contents for execution; this is not a claim that a Git checkout or the repository test files were executed in-place. The archive verification checks also passed.
+- The actual archive-to-current-HTML comparison remains outstanding. GitHub fetch metadata still records candidate blob `755cf5809f83875b8134a5540f64cba476fa3ba3`; the archive's primary HTML is 3,387,783 bytes. No same-runtime byte copy of the current candidate was available, so the recorded +144-byte delta has not been inspected and no interpretation is made.
+- No game source, original ZIP, existing link, paused project, `main`, service setting or permission was changed. No deployment was triggered.
+
+**Exact next step:** establish an approved connected transfer of the branch's `public/cyber-chess-2/index.html` into the archive's runtime, then run the checked-in comparator against the actual ZIP and candidate and inspect the full diff. Preserve the current game unless the diff establishes a specific authorized migration change.
