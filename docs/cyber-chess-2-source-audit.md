@@ -142,3 +142,15 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, link, paused project, `main`, Render configuration, permission, or credential was changed; no deployment was triggered.
 
 **Next step:** obtain an approved same-runtime copy of `public/cyber-chess-2/index.html`, run the comparator against the freshly verified ZIP, and review the exact diff before considering a migration. Preserve the current game and all links unless the evidence establishes a specific authorized change.
+
+
+## Automation checkpoint · 2026-12-31 (fresh connected-tool run)
+
+- Recovered the exact Library file `Cyber Chess VR Offline.zip` from the current recursive listing (11 pages, 2,149 items; file ID `file_00000000bbe492a7add978ac7b383a67`; 3,852,708 bytes) and materialized it read-only into the cloud runtime.
+- Independently recomputed archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`. ZIP CRC validation passed. The exact four-member inventory and each member's size, SHA-256, and canonical Git blob SHA-1 match the recorded inventory. The primary HTML remains 3,387,783 bytes with Git blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`.
+- Re-fetched the branch comparator and five-case test source through the GitHub connector. Executed all five regression scenarios in an isolated cloud Python directory using a faithful reconstruction of the fetched source: identical candidate, appended suffix, changed byte, truncated candidate, and invalid UTF-8. **5/5 passed.** This run did not execute a full Git checkout or byte-for-byte copies of the repository test files; do not describe it as an in-place repository test run.
+- Current compare: migration branch **54 commits ahead, zero behind** `main`; merge base equals current `main`. Only README, this audit, and the three comparator/archive test files differ from `main`; no game file is included. No open PRs were returned. Separate controller, focus, input, media, TV, XR, integration, and test branches remain untouched.
+- The candidate game blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`, recorded at 3,387,927 bytes. The raw GitHub transfer was not accessible in this run, so the exact +144-byte archive-to-candidate diff remains uninspected. The size delta alone is not evidence of the content or purpose of the bytes.
+- No game file, archive, existing link, paused project, `main`, Render configuration, permission, or credential was changed; no deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime copy of the candidate HTML, run `tests/compare_chess_source.py` against the freshly verified ZIP and exact candidate, then inspect the full diff. Preserve the current game unless the diff demonstrates a specific authorized migration change.
