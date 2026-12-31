@@ -178,3 +178,14 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, archive, existing link, paused project, `main`, service setting, permission, or credential was changed. No deployment was triggered.
 
 **Exact next step:** obtain a supported same-runtime copy of the current candidate HTML, execute `tests/compare_chess_source.py` against the verified ZIP, and inspect the exact byte/unified diff before considering any source migration. Preserve the current candidate and all links unless evidence demonstrates a specific authorized change.
+
+
+## Automation checkpoint · 2026-12-31 (current connected-tool run)
+
+- Recovered and materialized the exact Library ZIP read-only (3,852,708 bytes). Recomputed the expected archive SHA-256, verified the exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and ZIP CRCs. All passed.
+- Ran the five documented comparator regression scenarios in an isolated temporary cloud workspace using a reconstruction of the fetched checked-in test logic: **5/5 passed**. This is not an in-place repository checkout execution.
+- Current migration branch is 63 commits ahead and zero behind main; no open PRs were returned. The 66-branch inventory includes separate Cyber Chess 2 fix/test/integration workstreams; none were modified or merged.
+- The candidate game file was re-fetched through GitHub and retains blob 755cf5809f83875b8134a5540f64cba476fa3ba3. The connector returned text but no same-runtime file materialization route; the exact archive-to-candidate comparator and +144-byte content diff remain outstanding. Preserve the candidate and do not infer the content of the difference.
+- No game source, link, paused project, main content, service setting, permission, or credential was changed; no deployment was triggered.
+
+**Next step:** establish a supported same-runtime copy of the candidate HTML, run the checked-in comparator against the verified ZIP, and review the exact diff before considering any migration.
