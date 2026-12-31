@@ -166,3 +166,15 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, archive, existing link, paused project, main-branch content, service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported same-runtime transfer of the fetched branch HTML, run the checked-in read-only comparator against the freshly verified Library ZIP, and inspect the exact diff. Preserve the existing game unless that diff demonstrates a specific authorized migration change. Native headset and streaming tests remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-31 (fresh connected-tool verification)
+
+- Recovered the exact Library ZIP at `/Cyber Chess VR Offline.zip` (3,852,708 bytes; file ID `file_00000000bbe492a7add978ac7b383a67`) and materialized it read-only.
+- Executed the archive-verifier logic fetched from the migration branch. Verified archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, each member's expected size/SHA-256/Git blob SHA-1, and all CRCs. All passed.
+- Re-fetched the branch comparator and its five-case test source; executed the fetched logic in an isolated cloud Python workspace. **5/5 tests passed**. This is not an in-place repository checkout or full game/browser test.
+- Current migration branch is 58 commits ahead and zero behind `main`; no repository-scoped open PRs were returned. Compare lists only README, this audit, and the three test files as branch changes. No game file is in the branch delta.
+- The archive primary HTML is the historical migrated baseline, 3,387,783 bytes / blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`. Current candidate metadata remains 3,387,927 bytes / blob `755cf5809f83875b8134a5540f64cba476fa3ba3`. The +144-byte difference is not an inspected diff. GitHub's connected file fetch does not provide a same-runtime container copy for this large candidate in this run; do not infer its contents.
+- No game source, archive, existing link, paused project, `main`, service setting, permission, or credential was changed. No deployment was triggered.
+
+**Exact next step:** obtain a supported same-runtime copy of the current candidate HTML, execute `tests/compare_chess_source.py` against the verified ZIP, and inspect the exact byte/unified diff before considering any source migration. Preserve the current candidate and all links unless evidence demonstrates a specific authorized change.
