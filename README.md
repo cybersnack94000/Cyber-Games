@@ -343,3 +343,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game source, existing link, paused project, `main`, Render configuration, permission, credential, or unrelated file was changed. No deployment was triggered.
 
 **Exact next step:** recover the exact ZIP using a fresh Library file reference or exhaust an appropriate Library inventory, then materialize it read-only. Establish a supported same-runtime copy of the current GitHub HTML and run the checked-in comparator against the actual archive. Review the exact diff before considering any migration; preserve the current game and all links. Native headset and streaming tests remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-31 (fresh cloud verification)
+
+- Re-read the Cyber Chess 2 / VR Offline migration backlog and source-audit handoff before continuing.
+- Fresh GitHub comparison confirms the non-deploying migration branch is **62 commits ahead of main, zero behind**. The repository default branch is still `main` at `f4fae8a3623727a4ab470000ba3f415f1de22b4b`. Repository-scoped open-PR search returned no open pull requests. The branch inventory includes multiple separate Cyber Chess 2 fix, integration and test workstreams; none was modified or merged.
+- Fresh GitHub fetches confirm `public/cyber-chess-2/index.html` is currently the same blob on the migration branch and `main`: `755cf5809f83875b8134a5540f64cba476fa3ba3`, 3,387,927 UTF-8 bytes. No newer branch-only game file was found in this check.
+- Re-materialized the exact Library file `Cyber Chess VR Offline.zip` read-only (3,852,708 bytes). Recomputed archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`; confirmed the exact four-member inventory, all CRCs, each member's SHA-256 and canonical Git blob SHA-1. All archive integrity checks passed. The primary HTML remains 3,387,783 bytes with blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`; the candidate is 144 bytes larger.
+- Attempted a fresh same-runtime retrieval of the GitHub candidate. The container's outbound DNS resolution for `raw.githubusercontent.com` failed (`Temporary failure in name resolution`). The connected GitHub fetch returned the complete candidate text and blob SHA, but no supported GitHub-to-container file materialization action is exposed. Therefore the real byte-level comparator was not run and the 144-byte content difference remains unknown.
+- The exact comparator and its repository tests remain in the migration branch. No game source, archive, link, `main` content, paused project, service configuration or credentials were changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer of the complete GitHub candidate (or use a connected action that materializes repository file bytes), then run `tests/compare_chess_source.py` against the verified Library ZIP and execute the exact repository unit suite. Inspect the complete diff before deciding whether any game-file change is justified. Preserve the existing game and links; keep all untested work off `main`.
