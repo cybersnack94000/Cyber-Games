@@ -131,3 +131,14 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, original ZIP, existing link, paused project, `main`, service setting or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish an approved connected transfer of the branch's `public/cyber-chess-2/index.html` into the archive's runtime, then run the checked-in comparator against the actual ZIP and candidate and inspect the full diff. Preserve the current game unless the diff establishes a specific authorized migration change.
+
+
+## Automation checkpoint · 2026-12-30 (current connected-tool run)
+
+- Fresh recursive Library listing located the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip` (file ID `file_00000000bbe492a7add978ac7b383a67`, 3,852,708 bytes). The archive was materialized read-only and independently reverified: SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all member sizes/SHA-256/Git blob SHA-1 values, and all ZIP CRCs passed.
+- The exact branch comparator and five-case test source were fetched through the GitHub connector and executed in an isolated cloud directory. **5/5 tests passed**; Python compilation passed. This was an isolated execution of the fetched source contents, not a full Git checkout.
+- Current branch comparison is 52 commits ahead, zero behind `main`; the compare reports only README, this audit, and three comparator/archive test files as changes relative to `main`. No open pull requests were returned by repository-scoped search. No game file is included in the branch delta.
+- The current game blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`. A fresh attempt to fetch its raw contents into the same container failed at DNS resolution for `raw.githubusercontent.com`. The historical +144-byte metadata delta is not a byte-level diff; its contents remain uninspected. Do not infer or overwrite either version.
+- No game source, link, paused project, `main`, Render configuration, permission, or credential was changed; no deployment was triggered.
+
+**Next step:** obtain an approved same-runtime copy of `public/cyber-chess-2/index.html`, run the comparator against the freshly verified ZIP, and review the exact diff before considering a migration. Preserve the current game and all links unless the evidence establishes a specific authorized change.
