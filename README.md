@@ -229,3 +229,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, archive, existing link, paused project, `main` content, Render service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** establish a supported same-runtime transfer of the current branch HTML, then run the checked-in comparator against the verified ZIP and inspect the full diff. Preserve the current game unless that diff demonstrates a specific authorized migration change. Keep all untested work off `main`.
+
+
+## Automation checkpoint · 2026-12-30 (fresh GitHub and regression run)
+
+- Re-read the migration backlog and source-audit record. GitHub compare reports this non-deploying branch **47 commits ahead of `main`, zero behind**; the merge base is the current main head. Repository-scoped search returned no open pull requests.
+- The current branch inventory includes the migration branch plus separate Cyber Chess 2 controller, focus, input, media, TV, XR, integration, and test branches. These remain concurrent workstreams; none was modified, cherry-picked, or merged.
+- A fresh Library title-focused search for the exact `Cyber Chess VR Offline.zip` did not return the ZIP. A new recursive Library listing returned its first 100 alphabetically sorted items and a continuation cursor; the exact ZIP was not in that first page. The listing was not exhausted, so this is not proof the archive is absent. Historical archive verification in earlier checkpoints is not represented as a fresh verification in this run.
+- Re-fetched the branch's `tests/compare_chess_source.py` and `tests/test_compare_chess_source.py` through the GitHub connector and executed the five regression cases in an isolated temporary Python environment using the retrieved source contents: identical input, appended suffix, changed byte, truncated candidate, and invalid UTF-8. **5/5 passed**; both Python sources compiled. This was not a full repository checkout, and no real archive-to-current-HTML comparison was run.
+- The recorded current HTML blob remains `755cf5809f83875b8134a5540f64cba476fa3ba3`; the source audit records the historical archive primary member as 3,387,783 bytes and current candidate as 3,387,927 bytes (+144). The exact diff remains uninspected. A same-runtime transfer attempt was blocked: the raw GitHub URL was inaccessible through the available web fetch, and the container download did not proceed.
+- No game file, archive, existing link, paused project, `main` content, service setting, or permission was changed. No Render deployment was triggered.
+
+**Exact next step:** continue the Library listing from its returned cursor to exhaust the inventory and locate the exact ZIP. Then establish a supported same-runtime transfer of the current branch HTML, run the actual comparator against the ZIP, and inspect the complete diff before considering any game change. Keep the current game and links intact; leave all untested work off `main`.
