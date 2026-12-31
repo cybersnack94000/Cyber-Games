@@ -379,3 +379,14 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, original archive, existing link, paused project, `main`, Render configuration, permission, credential, or unrelated file was changed. No deployment was triggered.
 
 **Exact next step:** establish an approved same-runtime transfer of `public/cyber-chess-2/index.html`, then run the checked-in comparator against the verified ZIP and inspect the full diff. Keep the current game unless that evidence demonstrates a specific authorized migration change. Native headset and external streaming checks remain hardware-dependent and unverified.
+
+
+## Automation checkpoint · 2026-12-31 (fresh archive materialization and regression run)
+
+- Re-read the migration backlog and source-audit handoff. Current GitHub compare reports this non-deploying branch **66 commits ahead of main, 0 behind**; no open pull requests were returned. The branch delta remains limited to README, source audit, and archive/comparator test files. Separate Cyber Chess 2 fix, test, and integration branches remain untouched.
+- Re-listed the Library and recovered the exact `Cyber Chess VR Offline.zip` at `/Cyber Chess VR Offline.zip` (3,852,708 bytes; file ID `file_00000000bbe492a7add978ac7b383a67`). Materialized it read-only into the cloud container. Ran the fetched branch archive-verifier logic against the actual bytes: archive SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`, exact four-member inventory, all member sizes/SHA-256/Git blob IDs, and ZIP CRCs passed.
+- Reconstructed the fetched branch comparator and five-case test module in an isolated temporary directory and ran the tests: **5/5 passed** (identical source, appended suffix, changed byte, truncated candidate, invalid UTF-8). Python compilation passed. The fetched source was reconstructed for execution; this was not a full Git checkout.
+- Fresh GitHub fetch confirms the current candidate `public/cyber-chess-2/index.html` blob is `755cf5809f83875b8134a5540f64cba476fa3ba3`. The archive primary HTML remains 3,387,783 bytes. The complete candidate bytes are still not available in the archive's container runtime, so the actual byte-level comparison and the exact 144-byte diff remain outstanding. Do not infer the difference or overwrite either version.
+- No game source, archive, existing link, paused project, `main`, Render configuration, permission, credential, or unrelated file was changed. No deployment was triggered.
+
+**Exact next step:** establish a supported same-runtime transfer of `public/cyber-chess-2/index.html`, run the checked-in read-only comparator against the verified ZIP, and inspect the complete diff. Preserve the current game unless the diff demonstrates a specific authorized migration change. Native headset and external streaming behavior remain hardware-dependent and unverified.
