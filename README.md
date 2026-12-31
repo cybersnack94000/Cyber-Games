@@ -24,6 +24,8 @@ Project archive — December 29, 2026.
 
 ## Cyber Chess 2 / VR Offline migration backlog
 
+Latest cloud verification and handoff: [2026-12-31 checkpoint](docs/cyber-chess-2-cloud-handoff-2026-12-31.md). The original ZIP was freshly verified and the checked-in archive/comparator test logic passed; the real +144-byte candidate diff remains blocked by GitHub-to-container transfer.
+
 1. **Preserve the migrated baseline.** The offline launcher and embedded game are already in `public/cyber-chess-2/`; see [migration and test record](docs/cyber-chess-2.md) for the recorded CRC, blob-match and functional-test evidence. Keep the original ChatGPT site link above unchanged.
 2. **Source archive located and verified.** The exact `Cyber Chess VR Offline.zip` was found by recursive Library inventory. Its CRC checks passed, and its primary HTML member's Git blob matches the historical migrated source. The current repository game is 144 bytes larger and has been preserved. See the [source archive audit](docs/cyber-chess-2-source-audit.md) for SHA-256 hashes, archive inventory and comparison details.
 3. **Compare before importing.** The archive's primary HTML is the historical baseline, not a new version. Its separate `Original/Cyber Chess 2.html` capture contains ChatGPT toolbar/account integration references and external YouTube/Twitch player references. Do not import the capture wholesale; exclude platform-specific artifacts and unreviewed embedded data.
