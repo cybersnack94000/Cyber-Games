@@ -241,3 +241,15 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game file, archive, existing link, paused project, `main` content, service setting, or permission was changed. No Render deployment was triggered.
 
 **Exact next step:** continue the Library listing from its returned cursor to exhaust the inventory and locate the exact ZIP. Then establish a supported same-runtime transfer of the current branch HTML, run the actual comparator against the ZIP, and inspect the complete diff before considering any game change. Keep the current game and links intact; leave all untested work off `main`.
+
+
+## Automation checkpoint · 2026-12-30 (fresh connected-tool run)
+
+- Re-read the migration backlog and source-audit handoff. Repository metadata confirms the default branch is `main`; the migration branch compares as **48 commits ahead, zero behind**. A fresh repository-scoped search returned no open pull requests. The branch inventory still contains independent Cyber Chess 2 controller, focus, input, media, TV, and XR workstreams; none were modified or merged.
+- Re-fetched the branch's comparator and test sources. The current checked-in test suite contains five scenarios: identical source, appended suffix, same-length changed byte, truncated candidate, and invalid UTF-8.
+- Executed all five scenarios in an isolated cloud test directory using a locally reconstructed copy of the fetched comparator/test logic. **5/5 passed**; Python compilation passed. This was not a byte-for-byte checkout of the repository test files, so it is recorded as isolated regression verification rather than an in-place repository test run.
+- A fresh exact-title Library search returned separate files `Cyber Chess 2.html` (3,476,096 bytes) and `Cyber-Chess-Index-VR.html` (3,284,670 bytes), but not the exact `Cyber Chess VR Offline.zip`. The first 100 entries of a recursive Library listing also did not contain the ZIP; that listing returned a continuation cursor and was not exhausted. Prior archive verification remains historical evidence; this run did not materialize or reverify the ZIP.
+- Attempted a cloud Git clone of the migration branch to obtain a same-runtime source copy; outbound DNS resolution for `github.com` failed. The connected GitHub file fetch still returns the candidate's recorded blob `755cf5809f83875b8134a5540f64cba476fa3ba3`. The audit records the historical archive member at 3,387,783 bytes and candidate at 3,387,927 bytes (+144), but the exact diff remains uninspected.
+- No game files, existing links, paused projects, main-branch content, service settings, or permissions were changed. No deployment was triggered.
+
+**Exact next step:** Continue the Library listing from its current cursor until exhausted to reacquire the exact ZIP; then use a supported same-runtime transfer of the migration-branch HTML, run the checked-in comparator and all five tests against the actual files, and inspect the exact diff before considering any source migration. Keep the current game and all links intact until that evidence justifies a specific change.
