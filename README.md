@@ -253,3 +253,13 @@ Cyber Chess 2 offline, Four Player Chess 2D, Four Player Xiangqi Carved Wood and
 - No game files, existing links, paused projects, main-branch content, service settings, or permissions were changed. No deployment was triggered.
 
 **Exact next step:** Continue the Library listing from its current cursor until exhausted to reacquire the exact ZIP; then use a supported same-runtime transfer of the migration-branch HTML, run the checked-in comparator and all five tests against the actual files, and inspect the exact diff before considering any source migration. Keep the current game and all links intact until that evidence justifies a specific change.
+
+
+## Automation checkpoint · 2026-12-30 (fresh scheduled run)
+
+- Re-read the migration backlog. GitHub compare reports this non-deploying branch **49 commits ahead of `main`, zero behind**; merge base equals current `main` head. Repository-scoped open-PR search returned no results. The branch inventory returned 66 branch names and a continuation cursor; separate Cyber Chess 2 controller, focus, input, media, TV, XR, integration, and test branches remain untouched.
+- Re-ran a Library title-focused search for `Cyber Chess VR Offline.zip`. The first 20 ranked results did not include that exact ZIP; the search returned a continuation cursor, so this is not an exhaustive absence finding. No archive was materialized or freshly verified in this run.
+- Re-read the README's latest handoff: the current candidate is recorded as 3,387,927 bytes (blob `755cf5809f83875b8134a5540f64cba476fa3ba3`) versus the historical archive member at 3,387,783 bytes (blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`). The +144-byte size delta is still not a content diff; no bytes were inferred or changed.
+- No game file, existing link, paused project, `main`, Render setting, permission, or credential was changed. No deployment was triggered.
+
+**Exact next step:** continue the Library search from its returned cursor (and any further cursor) until exhausted to locate the exact ZIP. Then obtain a supported same-runtime copy of the branch HTML, run the checked-in comparator against the real archive, inspect the exact diff, and execute the repository's five regression tests. Keep all untested changes off `main`.
