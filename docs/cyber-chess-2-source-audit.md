@@ -110,3 +110,13 @@ The archive-location blocker is resolved. The exact 144-byte content difference 
 - No game source, archive, existing link, paused project, `main` content, service setting, or permission was changed. No deployment was triggered.
 
 **Exact next step:** reacquire the exact ZIP through a new Library item/file reference or another supported connected source; then use a supported same-runtime transfer for the branch HTML, execute the checked-in comparator and all five tests against the actual files, and inspect the complete diff before considering a game change. Keep the current source and all existing links intact unless that evidence establishes a specific authorized migration.
+
+
+## Automation checkpoint · 2026-12-30 (fresh archive verification)
+
+- Materialized the exact Library archive read-only from its current file reference. Archive size 3,852,708 bytes; SHA-256 `53293eede6e95c0bd4cb322067b6c30b4a1ae222ef137325ed62fbb208c1c4a4`.
+- Independently ran ZIP CRC validation; all four members passed. Recomputed each member's uncompressed size, SHA-256, and canonical Git blob SHA-1; all match the inventory above. The primary HTML remains 3,387,783 bytes with blob `83266d0ebcc77a0c19869b8ed1d7fe985c8d04f7`.
+- Current migration-branch candidate metadata remains blob `755cf5809f83875b8134a5540f64cba476fa3ba3`, recorded as 3,387,927 bytes (+144 bytes versus archive primary member). Exact diff was not run because the GitHub connector does not expose a same-runtime container materialization route for the candidate. Do not infer its content or overwrite either version.
+- Current branch comparison: 43 ahead, zero behind `main`; repository-scoped open-PR search returned no results. Comparator unit tests were inspected but not executed in this run. No game file, link, main content, paused project, setting, or permission changed; no deployment triggered.
+
+**Next:** transfer the candidate HTML into the archive's runtime using an approved connected route, run the real comparator and all five checked-in tests, inspect the full diff, and preserve the current game unless an authorized change is demonstrated.
